@@ -99,10 +99,12 @@ namespace slavetats_ng
 			// JFormDB
 			get_class_function(refl, "getObj", "JFormDB", jformdb_get_obj_func);
 			get_class_function(refl, "getInt", "JFormDB", jformdb_get_int_func);
+			get_class_function(refl, "getFlt", "JFormDB", jformdb_get_flt_func);
 			get_class_function(refl, "getStr", "JFormDB", jformdb_get_str_func);
 			get_class_function(refl, "makeEntry", "JFormDB", jformdb_make_entry_func);
 			get_class_function(refl, "setEntry", "JFormDB", jformdb_set_entry_func);
 			get_class_function(refl, "setInt", "JFormDB", jformdb_set_int_func);
+			get_class_function(refl, "setFlt", "JFormDB", jformdb_set_flt_func);
 			get_class_function(refl, "setObj", "JFormDB", jformdb_set_obj_func);
 			get_class_function(refl, "setStr", "JFormDB", jformdb_set_str_func);
 

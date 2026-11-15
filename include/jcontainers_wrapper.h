@@ -92,10 +92,12 @@ namespace slavetats_ng
 		// JFormDB
 		inline int32_t           (*jformdb_get_obj_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key) = nullptr;
 		inline int32_t           (*jformdb_get_int_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key) = nullptr;
+		inline float			 (*jformdb_get_flt_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key) = nullptr;
 		inline RE::BSFixedString (*jformdb_get_str_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key) = nullptr;
 		inline int32_t           (*jformdb_make_entry_func)(void*, RE::BSFixedString a_storage_name, RE::TESForm* a_fKey) = nullptr;
 		inline void              (*jformdb_set_entry_func)(void*, RE::BSFixedString a_storage_name, RE::TESForm* a_fKey, int32_t a_entry) = nullptr;
 		inline void              (*jformdb_set_int_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key, int32_t a_value) = nullptr;
+		inline void              (*jformdb_set_flt_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key, float a_value) = nullptr;
 		inline void              (*jformdb_set_obj_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key, int32_t a_container) = nullptr;
 		inline void              (*jformdb_set_str_func)(void*, RE::TESForm* a_fKey, RE::BSFixedString a_key, RE::BSFixedString a_value) = nullptr;
 
@@ -344,6 +346,10 @@ namespace slavetats_ng
 			{
 				return jformdb_get_int_func ? jformdb_get_int_func(jc_default_domain, a_fKey, a_key) : 0;
 			}
+			static inline float getFlt(RE::TESForm* a_fKey, RE::BSFixedString a_key)
+			{
+				return jformdb_get_flt_func ? jformdb_get_flt_func(jc_default_domain, a_fKey, a_key) : 0.f;
+			}
 			static inline int getObj(RE::TESForm* a_fKey, RE::BSFixedString a_key)
 			{
 				return jformdb_get_obj_func ? jformdb_get_obj_func(jc_default_domain, a_fKey, a_key) : 0;
@@ -365,6 +371,11 @@ namespace slavetats_ng
 			{
 				if (jformdb_set_int_func)
 					jformdb_set_int_func(jc_default_domain, a_fKey, a_key, a_value);
+			}
+			static inline void setFlt(RE::TESForm* a_fKey, RE::BSFixedString a_key, float a_value)
+			{
+				if (jformdb_set_flt_func)
+					jformdb_set_flt_func(jc_default_domain, a_fKey, a_key, a_value);
 			}
 			static inline void setObj(RE::TESForm* a_fKey, RE::BSFixedString a_key, int32_t a_container)
 			{
