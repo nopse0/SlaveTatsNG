@@ -174,7 +174,7 @@ namespace slavetats_ng
 		int a_emissive_color, float a_glossiness, RE::BSFixedString a_bump_map, float a_alpha, float a_specular_strength, RE::BSFixedString a_glow_map, float a_emissive_mult)
 	{
 		fail_t error = apply_overlay_ex_deferred(a_target, a_is_female, a_area, a_slot, a_diffuse_map, a_diffuse_color, a_emissive_color, a_glossiness, a_bump_map, a_alpha, a_specular_strength,
-			a_glow_map, a_diffuse_color);
+			a_glow_map, a_emissive_mult);
 		if (!error)
 			NiOverride::ApplyNodeOverrides(a_target);
 		return error;
