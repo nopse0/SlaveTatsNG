@@ -31,27 +31,26 @@ namespace slavetats_ng
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().blank_texture_name;
+		const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 
 		// logger::info("blank_texture_name = {}", blankPrefix);
 		// logger::info("Applying {} to node {}", blankPrefix, nodeName);
 
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, blankPrefix.c_str(), true);
 		
-		bool hasBumpOverride = NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
-		if (hasBumpOverride)
+		if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
 			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blankPrefix.c_str(), true);
 
-		bool hasGlowOverride = NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
-		if (hasGlowOverride)
-			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
+		if (!compat) {
+			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
+				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
+		}
 
 		NiOverride::ApplyNodeOverrides(a_target);
 
-		if (hasGlowOverride)
-			NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
 
-		if (hasBumpOverride)
-			NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
 
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 0);
 	
@@ -80,20 +79,19 @@ namespace slavetats_ng
 		}
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
+		
 		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().blank_texture_name;
-
-		// logger::info("clear_overlay_part1: blank_texture_name = {}", blankPrefix);
-		// logger::info("Applying {} to node {}", blankPrefix, nodeName);
+		const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 		
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, blankPrefix.c_str(), true);
 
-		bool hasBumpOverride = NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
-		if (hasBumpOverride)
+		if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
 			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blankPrefix.c_str(), true);
 
-		bool hasGlowOverride = NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
-		if (hasGlowOverride)
-			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
+		if (!compat) {
+			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
+				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
+		}
 
 		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 8, -1, 0.f, true);
 
@@ -141,21 +139,25 @@ namespace slavetats_ng
 		}
 
 		const auto& blank_texture = slavetats_ng::config::Config::get_instance().blank_texture_name;
+		const auto& compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, a_diffuse_map.c_str(), true);
 		if (!a_bump_map.empty())
 			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, a_bump_map.c_str(), true);
-		else {
-			// Note: This doesn't remove the node override, it only sets it to the blank texture, but this should be no problem, I think
+		else if (!compat) {
+			// Unset bump map. Note: This doesn't remove the node override, it only sets it to the blank texture, but this should be no problem, I think
 			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
 				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blank_texture.c_str(), true);
 		}
-		if (!a_glow_map.empty())
-			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, a_glow_map.c_str(), true);
-		else {
-			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
-				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blank_texture.c_str(), true);
+		if (!compat) {
+			if (!a_glow_map.empty())
+				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, a_glow_map.c_str(), true);
+			else {
+				// Unset glow map
+				if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
+					NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blank_texture.c_str(), true);
+			}
 		}
 		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 7, -1, a_diffuse_color, true);
 		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 0, -1, a_emissive_color, true);

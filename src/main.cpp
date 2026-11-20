@@ -207,7 +207,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 	SI_Error rc = ini.LoadFile(slavetats_ng::config_file);
 	logger::info("Load {}, result = {}", slavetats_ng::config_file, rc);
 	auto config = &slavetats_ng::config::Config::get_instance();
-	logger::info("blank_texture_name = {}", config->blank_texture_name);
+	logger::info("default blank_texture_name = {}", config->blank_texture_name);
 	spdlog::level::level_enum level = spdlog::level::info;
 	if (rc == SI_OK) {
 		InitializeLoggers(&ini);
@@ -215,8 +215,16 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 		config->blank_texture_name = ini.GetValue("Config", "blankTextureName", config->blank_texture_name.c_str());
 		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
 		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
+		std::string slaveTatsCompatibility = ini.GetValue("Config", "slaveTatsCompatibility", config->slavetats_compatibility ? "true" : "false");
+		config->slavetats_compatibility = (slaveTatsCompatibility == "true" || slaveTatsCompatibility == "1");
 	}
-	
+	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}, slavetats_compatibility {}",
+		config->skee_dll_name,
+		config->blank_texture_name,
+		config->use_vmhook,
+		config->slavetats_compatibility
+	);
+
 	InitializePapyrus();
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
