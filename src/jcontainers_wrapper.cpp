@@ -13,30 +13,26 @@ namespace slavetats_ng
 		void JCWrapper::Init()
 		{
 			if (!root_interface) {
-				logger::info("JCWrapper::Init(): JContainers root interface not set.");
-				std::abort();
+				logger::fatal("JCWrapper::Init(): JContainers root interface not set.");
 			}
 			logger::info("JCWrapper::Init() started");
 
 			auto refl = root_interface->query_interface<jc::reflection_interface>();
 			logger::info("query_interface<jc::reflection_interface>: refl = {}", (void*)refl);
 			if (!refl) {
-				logger::info("JCWrapper::Init(): Could not get JContainers reflection interface.");
-				std::abort();
+				logger::fatal("JCWrapper::Init(): Could not get JContainers reflection interface.");
 			}
 
 			auto dom = root_interface->query_interface<jc::domain_interface>();
 			logger::info("query_interface<jc::domain_interface>: dom = {}", (void*)dom);
 			if (!dom) {
-				logger::info("JCWrapper::Init(): Could not get JContainers domain interface.");
-				std::abort();
+				logger::fatal("JCWrapper::Init(): Could not get JContainers domain interface.");
 			}
 
 			jc_default_domain = dom->get_default_domain();
 			logger::info("dom->get_default_domain(): default_domain = {}", (void*)jc_default_domain);
 			if (!jc_default_domain) {
-				logger::info("JCWrapper::Init(): Could not get JContainers default domain.");
-				std::abort();
+				logger::fatal("JCWrapper::Init(): Could not get JContainers default domain.");
 			}
 
 			// JMap

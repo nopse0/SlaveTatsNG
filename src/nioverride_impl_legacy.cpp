@@ -32,16 +32,14 @@ namespace slavetats_ng
 						else if (GetModuleHandleA("skeevr.dll") != NULL)
 							default_dll_name = "skeevr.dll";
 						else {
-							logger::info("skee dll name undefined");
-							abort();
+							logger::fatal("Could not find skee dll");
 						}
 						dll_name = default_dll_name;
 					}
 
 					HMODULE base_module = GetModuleHandleA(dll_name.c_str());
 					if (!base_module) {
-						logger::info("Module {} is not loaded", dll_name);
-						abort();
+						logger::fatal("Module {} is not loaded", dll_name);
 					}
 					logger::info("NIOverride base address: GetModuleHandleA({}) = {}", dll_name, (uintptr_t)base_module);
 					char* base_addr = (char*)base_module;
@@ -49,14 +47,12 @@ namespace slavetats_ng
 					auto hash = slavetats_ng::utility::System::md5_hash("data/skse/plugins/" + dll_name);
 					logger::info("{} md5 hash = {}", dll_name, hash);
 					if (hash.empty()) {
-						logger::info("Unable to calculate hash for dll {}", dll_name);
-						abort();
+						logger::fatal("Unable to calculate hash for dll {}", dll_name);
 					}
 
 					auto table_it = offset_tables.find(hash);
 					if (table_it == offset_tables.end()) {
-						logger::info("Found no skee offset table for dll with hash {}", hash);
-						abort();
+						logger::fatal("Found no skee offset table for dll with hash {}", hash);
 					}
 
 					const offset_table& table = table_it->second;

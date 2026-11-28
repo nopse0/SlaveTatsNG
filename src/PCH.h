@@ -166,7 +166,7 @@ namespace skse {
 	using SKSE::stl::report_and_fail;
 }
 
-[[noreturn]] inline void FatalerAssertAbsturz(
+[[noreturn]] inline void raise_exception(
 	const char* expressionText,
 	const std::source_location& loc = std::source_location::current()) // Holt die Position des Aufrufers [2]
 {
@@ -202,12 +202,30 @@ namespace skse {
 #define release_assert(expression) \
     do { \
         if (!(expression)) { \
-            FatalerAssertAbsturz(#expression); \
+            raise_exception(#expression); \
         } \
     } while (0)
 
+namespace logger
+{
+	template <class... Args>
+	struct [[maybe_unused]] fatal
+	{
+		fatal() = delete;
 
+		[[noreturn]] explicit fatal(
+			fmt::format_string<Args...> a_fmt,
+			Args&&... a_args,
+			std::source_location a_loc = std::source_location::current())
+		{
+			auto message = fmt::format(a_fmt, std::forward<Args>(a_args)...);
+			raise_exception(message.c_str(), a_loc);
+		}
+	};
 
+	template <class... Args>
+	fatal(fmt::format_string<Args...>, Args&&...) -> fatal<Args...>;
+}
 
 template <typename T>
 class singleton {
