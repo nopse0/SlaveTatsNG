@@ -906,7 +906,12 @@ namespace slavetats_ng
 		}
 	}
 
-	fail_t synchronize_tattoos(RE::Actor* a_target, bool a_silent)
+	fail_t synchronize_tattoos_compat(RE::Actor* a_target, bool a_silent)
+	{
+		return synchronize_tattoos(a_target, std::nullopt);
+	}
+
+	fail_t synchronize_tattoos(RE::Actor* a_target, std::optional<RE::VMStackID> a_stack_id)
 	{
 		logger::info("synchronize_tattoos: a_target = {}", (void*)a_target);
 
@@ -917,8 +922,8 @@ namespace slavetats_ng
 
 		// After my tests, native fuction calls from the Papyrus VM are _not_ executed concurrently to the Skyrim main thread,
 		// but I also call this from the ImGui render thread, so I cannot execute this directly
-		SKSE::GetTaskInterface()->AddTask([a_target] {
-			synchronizer::synchronizer::get_instance().schedule(a_target->GetFormID(), 0);
+		SKSE::GetTaskInterface()->AddTask([a_target, a_stack_id] {
+			synchronizer::synchronizer::get_instance().schedule(a_target->GetFormID(), 0, a_stack_id);
 			//synchronize_tattoos_internal(a_target, nullptr);
 		});
 		return false;

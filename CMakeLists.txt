@@ -105,6 +105,7 @@ set(sources ${sources}
 	src/vm_hook.cpp
 	src/nioverride_impl_legacy.cpp
 	src/synchronizer.cpp
+	src/synchronizer_serde.cpp
 	src/main_loop.cpp
 )
 

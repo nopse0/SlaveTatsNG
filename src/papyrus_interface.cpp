@@ -36,6 +36,15 @@ namespace slavetats_ng
 			return "Norbert";
 		}
 
+		//RE::BSScript::LatentStatus test_string_result(
+		//	RE::BSScript::Internal::VirtualMachine* a_vm,
+		//	RE::VMStackID a_stackID,
+		//	RE::StaticFunctionTag*)
+		//{
+		//	return RE::BSScript::LatentStatus::kStarted;
+		//}
+
+
 		std::vector<std::int32_t> get_last_save_time(RE::StaticFunctionTag*)
 		{
 			auto system = &slavetats_ng::utility::System::get_instance();
@@ -60,6 +69,7 @@ namespace slavetats_ng
 			vm->RegisterFunction("test_int_result", papyrus_class_name, test_int_result);
 			vm->RegisterFunction("test_bool_result", papyrus_class_name, test_bool_result);
 			vm->RegisterFunction("test_string_result", papyrus_class_name, test_string_result);
+			// vm->RegisterLatentFunction<RE::BSFixedString>("test_string_result", papyrus_class_name, test_string_result);
 			return true;
 		}
 	}

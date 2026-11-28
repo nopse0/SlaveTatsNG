@@ -34,19 +34,33 @@ namespace slavetats_ng
 				return ng::upgrade_tattoos(a_target);
 			}
 
-			fail_t synchronize_tattoos(RE::StaticFunctionTag*, RE::Actor* a_target, bool a_silent = false)
+			//fail_t synchronize_tattoos(RE::StaticFunctionTag*, RE::Actor* a_target, bool a_silent = false)
+			//{
+			//	fail_t      result = false;
+			//	// std::thread t1{
+			//	//	[&] {
+			//			logger::info("in papyrus synchronize_tattoos, a_target = {}", (void*)a_target);
+			//			result = ng::synchronize_tattoos(a_target, a_silent);
+			//			//logger::info("result is {}", result);
+			//	//	}
+			//	//};
+			//	//t1.join();
+			//	return result;
+			//}
+
+			RE::BSScript::LatentStatus synchronize_tattoos(
+				RE::BSScript::Internal::VirtualMachine* a_vm,
+				RE::VMStackID a_stack_id,
+				RE::StaticFunctionTag*,
+				RE::Actor* a_target, 
+				bool a_silent
+				)
 			{
-				fail_t      result = false;
-				// std::thread t1{
-				//	[&] {
-						logger::info("in papyrus synchronize_tattoos, a_target = {}", (void*)a_target);
-						result = ng::synchronize_tattoos(a_target, a_silent);
-						//logger::info("result is {}", result);
-				//	}
-				//};
-				//t1.join();
-				return result;
+				logger::info("in papyrus synchronize_tattoos, a_target = {}", (void*)a_target);
+				ng::synchronize_tattoos(a_target, std::optional(a_stack_id));
+				return RE::BSScript::LatentStatus::kStarted;
 			}
+
 
 			void register_functions(const char* clazz, RE::BSScript::IVirtualMachine* vm)
 			{
@@ -54,7 +68,7 @@ namespace slavetats_ng
 				vm->RegisterFunction("apply_overlay", clazz, apply_overlay);
 				vm->RegisterFunction("apply_overlay_ex", clazz, apply_overlay_ex);
 				vm->RegisterFunction("upgrade_tattoos", clazz, upgrade_tattoos);
-				vm->RegisterFunction("synchronize_tattoos", clazz, synchronize_tattoos);
+				vm->RegisterLatentFunction<bool>("synchronize_tattoos", clazz, synchronize_tattoos);
 			}
 
 		}

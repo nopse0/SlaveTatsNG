@@ -30,6 +30,10 @@ namespace main_loop
 
 namespace
 {
+	// Clean start, don't load data from save game (this is only guaranteed to work, if the player was in the idle state, when saving the game, otherwise
+	// ai packages may already have been assigned to npcs, which are not removed, if starting in the idle state)
+	bool ModReset = false;
+
 	// 2. Erstelle den Event Sink 
 	class NiNodeUpdateEventSink : public RE::BSTEventSink<SKSE::NiNodeUpdateEvent>, public singleton<NiNodeUpdateEventSink>
 	{
@@ -48,7 +52,7 @@ namespace
 				slavetats_ng::jcwrapper::JFormDB::setInt(actor, ".SlaveTats.updated", 1);
 				auto formId = actor->GetFormID();
 				SKSE::GetTaskInterface()->AddTask([formId]() {
-					slavetats_ng::synchronizer::synchronizer::get_instance().schedule(formId, 3);
+					slavetats_ng::synchronizer::synchronizer::get_instance().schedule(formId, 3, {});
 					//slavetats_ng::synchronize_tattoos(actor, true);
 				});
 			}
@@ -143,6 +147,30 @@ namespace
 		return pluginName;
 	}
 
+	void InitializeSerialization(bool a_reset)
+	{
+		auto serialization = SKSE::GetSerializationInterface();
+		release_assert(serialization);
+
+		serialization->SetUniqueID('NGST');
+
+		serialization->SetRevertCallback([](SKSE::SerializationInterface*) {
+			slavetats_ng::synchronizer::synchronizer::get_instance().clear();
+		});
+
+		serialization->SetSaveCallback([](SKSE::SerializationInterface* a_serde) {
+			slavetats_ng::synchronizer::synchronizer::get_instance().save(a_serde);
+		});
+
+		if (a_reset) {
+			logger::info("Clean start, save game data ignored");
+		} else {
+			serialization->SetLoadCallback([](SKSE::SerializationInterface* a_serde) {
+				slavetats_ng::synchronizer::synchronizer::get_instance().load(a_serde);
+			});
+		}
+	}
+
 	void messagingHook(SKSE::MessagingInterface::Message* a_message)
 	{
 		switch (a_message->type) {
@@ -175,6 +203,7 @@ namespace
 				slavetats_ng::skee_wrapper::NiOverride::Init();
 				main_loop::install();
 				RegisterNiNodeSink();
+				InitializeSerialization(ModReset);
 			}
 			break;
 
@@ -185,11 +214,18 @@ namespace
 			}
 			break;
 
+		
+		case SKSE::MessagingInterface::kNewGame:
+			slavetats_ng::synchronizer::synchronizer::get_instance().set_enabled(true);
+			break;
+
 		case SKSE::MessagingInterface::kPostLoadGame:
 			{
 				// Force SlaveTats to update it's cache of installed tattoos
 				auto areas = slavetats_ng::compile_cache();
 				logger::info("kPostLoadGame: Recompiled SlaveTats cache, cache id: {}", areas);
+
+				slavetats_ng::synchronizer::synchronizer::get_instance().set_enabled(true);
 			}
 			break;
 
@@ -213,6 +249,8 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 		InitializeLoggers(&ini);
 		config->skee_dll_name = ini.GetValue("Config", "skeeDllName", config->skee_dll_name.c_str());
 		config->blank_texture_name = ini.GetValue("Config", "blankTextureName", config->blank_texture_name.c_str());
+		ModReset = ini.GetLongValue("Config", "modReset", 0);
+		logger::info("modReset = {}", ModReset);
 		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
 		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
 		std::string slaveTatsCompatibility = ini.GetValue("Config", "slaveTatsCompatibility", config->slavetats_compatibility ? "true" : "false");

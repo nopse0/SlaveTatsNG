@@ -32,28 +32,9 @@ namespace main_loop {
         // MUST match the HDT global function pattern exactly (No float delta parameter!)
         static void hook_update_func(RE::Main* const a_this)
         {
-			static float _accumulated_play_time = 0.f;
-            
-            // 1. Always call the original engine function (or the next mod in the chain) first
             _original_update_func(a_this);
             
-            //logger::info("hook_update_func: ModDisabled={}", ModDisabled);
-            //if (ModDisabled)
-            //    return;
-
-            //auto tim = RE::BSTimer::GetSingleton();
-            //_accumulated_play_time += tim->realTimeDelta; // naming is wrong, we accumulate wall-clock time, not play time
-            
-            // 2. Safely execute your plugin logic AFTER the frame has processed
-            static uint32_t frame_count = 0;
-            static uint32_t next_tick_count = 0;
-			frame_count++;
-            if (frame_count >= next_tick_count) {
-				frame_count = 0;
-                logger::trace("hook_update_func: emitting timer tick");
-				next_tick_count = slavetats_ng::synchronizer::synchronizer::get_instance().process_frame();
-				//_accumulated_play_time = 0.f;
-            }
+			slavetats_ng::synchronizer::synchronizer::get_instance().process_frame();
         }
 
         static inline REL::Relocation<decltype(&hook_update_func)> _original_update_func;
