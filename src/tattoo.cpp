@@ -292,10 +292,10 @@ namespace slavetats_ng
 			return a_tattoo;
 		}
 
-		if (JMap::getInt(a_tattoo, "in_bsa") == 0) {
-			if (!JContainers::fileExistsAtPath(string(ROOT()) + string(PREFIX()) + texture.c_str())) {
-			 	return 0;
-			}
+		const std::string path = std::string(ROOT()) + std::string(PREFIX()) + texture.c_str();
+		RE::BSResourceNiBinaryStream stream(path.c_str() + 5);  // skip "Data\"
+		if (!stream.good()) {
+			return 0;
 		}
 
 		RE::BSFixedString exclusion = JMap::getStr(a_tattoo, "excluded_by");
