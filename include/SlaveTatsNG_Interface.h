@@ -38,7 +38,7 @@ namespace slavetats
 			// public api
 			fail_t (*simple_add_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, int color, bool last, float alpha, std::optional<RE::VMStackID> a_stack_id);
 			fail_t (*simple_remove_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, bool last);
-			fail_t (*synchronize_tattoos)(RE::Actor* target, bool silent);
+			fail_t (*synchronize_tattoos)(RE::Actor* target, std::optional<RE::VMStackID> a_stack_id);
 			void (*log_tattoo)(RE::BSFixedString message, int tattoo);
 
 			// implementation, use at your own risk
@@ -103,7 +103,7 @@ namespace slavetats
 	}
 	inline bool synchronize_tattoos(RE::Actor* target, bool silent = false)
 	{
-		return address_holder::get()->iface->synchronize_tattoos(target, silent);
+		return address_holder::get()->iface->synchronize_tattoos(target, std::nullopt);
 	}
 	inline void log_tattoo(RE::BSFixedString message, int tattoo)
 	{

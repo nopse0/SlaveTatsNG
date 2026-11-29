@@ -14,7 +14,7 @@ namespace slavetats
 		Addresses::version,
 		slavetats_ng::simple_add_tattoo_ng,
 		slavetats_ng::simple_remove_tattoo_ng,
-		slavetats_ng::synchronize_tattoos_compat,
+		slavetats_ng::synchronize_tattoos,
 		slavetats_ng::log_tattoo,
 
 		// implementation, use at your own risk
