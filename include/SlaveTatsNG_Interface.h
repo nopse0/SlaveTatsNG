@@ -32,6 +32,7 @@ namespace slavetats
 
 			static const Addresses* from_void(void* iface)
 			{
+				logger::info("current_version = {}, header version = {}", ((Addresses*)iface)->current_version, (uint32_t)version);
 				return ((Addresses*)iface)->current_version == version ? (Addresses*)iface : nullptr;
 			}
 
