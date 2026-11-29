@@ -124,7 +124,7 @@ namespace slavetats_ng
 
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 3, -1);
 
-		logger::info("Cleared {}", nodeName.c_str());
+		logger::debug("Cleared {}", nodeName.c_str());
 
 		return false;
 	}
@@ -211,6 +211,10 @@ namespace slavetats_ng
 		RE::BSFixedString actor_version = JFormDB::getStr(a_target, ".SlaveTats.version");
 		RE::BSFixedString code_version = VERSION();
 
+		//logger::debug("upgrade_tattoos_2_0_0: actor_version = {}, code_version = {}", actor_version, code_version);
+		//logger::debug("upgrade_tattoos_2_0_0: actor = {} ({:08X}), actor_version = {}",
+		//	a_target->GetName(), a_target->GetFormID(), actor_version);
+
 		if (actor_version == code_version)
 			return false;
 
@@ -218,30 +222,35 @@ namespace slavetats_ng
 		if (actor_version == "1.0.0") {
 			actor_version = "2.0.0";
 
+			logger::info("upgrade_tattoos_2_0_0: migration");
+
 			int tattoos = JFormDB::getObj(a_target, ".SlaveTats.applied");
 			int i = JArray::count(tattoos);
 			while (i > 0) {
 				i -= 1;
-
-				// Convert the old boolean "gloss" field to "glossiness" and "specularStrength" (the actual NiOverride node overrides)
-				int gloss = JMap::getInt(i, "gloss", -1);
-				if (gloss >= 0) {
-					// JMap::removeKey(i, "gloss");  // decided to keep it in
-					JMap::setFlt(i, "glossiness", gloss != 0 ? 5.0f : 0.0f);
-					JMap::setFlt(i, "specularStrength", gloss != 0 ? 5.0f : 0.0f);
+				int tattoo = JArray::getObj(tattoos, i);
+				if (tattoo) {
+					// Convert the old boolean "gloss" field to "glossiness" and "specularStrength" (the actual NiOverride node overrides)
+					int gloss = JMap::getInt(tattoo, "gloss", -1);
+					if (gloss >= 0) {
+						// JMap::removeKey(i, "gloss");  // decided to keep it in
+						JMap::setFlt(tattoo, "glossiness", gloss != 0 ? 5.0f : 0.0f);
+						JMap::setFlt(tattoo, "specularStrength", gloss != 0 ? 5.0f : 0.0f);
+					}
 				}
 			}
-			JFormDB::setStr(a_target, ".SlaveTats.version", actor_version);
+			JFormDB::setStr(a_target, ".SlaveTats.version", code_version);
 			JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
 		} else {
-			if (JFormDB::getObj(a_target, ".SlaveTats.applied")) {
+			if (actor_version == "") { // new actor
+				logger::debug("upgrade_tattoos_2_0_0: init");
+				JFormDB::setObj(a_target, ".SlaveTats.applied", JArray::object());
+				JFormDB::setStr(a_target, ".SlaveTats.version", code_version);
+				JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
+			} else if (actor_version != "2.0.0") {
 				// Only migration from 1.0.0 to 2.0.0 supported
 				logger::critical("upgrade_tattoos_2_0_0: Migration failed, only migration from .SlaveTats.version 1.0.0 to 2.0.0 supported");
 				return true;  // error
-			} else {
-				JFormDB::setObj(a_target, ".SlaveTats.applied", JArray::object());
-				JFormDB::setStr(a_target, ".SlaveTats.version", actor_version);
-				JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
 			}
 		}
 
@@ -250,126 +259,6 @@ namespace slavetats_ng
 	
 	fail_t upgrade_tattoos(RE::Actor* a_target) 
 	{
-		/*
-		if (!a_target) {
-			logger::info("a_target is null");
-			return true;
-		}
-
-		RE::BSFixedString actor_version = JFormDB::getStr(a_target, ".SlaveTats.version");
-		RE::BSFixedString code_version = VERSION();
-
-		if (actor_version == code_version)
-			return false;
-
-		RE::BSFixedString path;
-		int    i;
-		int    a_template;
-		int    matches;
-		int    entry;
-
-		RE::BSFixedString prefix = PREFIX();
-		int    prefix_len = (int)prefix.length();
-
-		if (actor_version == "") {
-			JFormDB::setObj(a_target, ".SlaveTats.applied", JArray::object());
-			actor_version = "1.0.0";
-
-			bool isFemale = a_target->GetActorBase()->GetSex() == 1;
-
-			a_template = JValue::addToPool(JMap::object(), "SlaveTats-upgrade_tattoos");
-			matches = JValue::addToPool(JArray::object(), "SlaveTats-upgrade_tattoos");
-
-			RE::BSFixedString area = "Body"; 
-			i = SLOTS(area);
-			while (i > 0) {
-				i -= 1;
-
-				RE::BSFixedString nodeName = string(area) + " [Ovl" + to_string(i) + "]";
-				path = NiOverride::GetNodeOverrideString(a_target, isFemale, nodeName.c_str(), 9, 0);
-				if (StringUtil::SubString(path, 0, prefix_len) == prefix.c_str()) {
-					JMap::setStr(a_template, "texture", RE::BSFixedString("*" + string(path).substr(prefix_len)));
-					JArray::clear(matches);
-					query_available_tattoos(a_template, matches);
-					if (JArray::count(matches)) {
-						entry = JArray::getObj(matches, 0);
-						JMap::setInt(entry, "color", NiOverride::GetNodeOverrideInt(a_target, isFemale, nodeName.c_str(), 7, -1));
-						JMap::setInt(entry, "glow", NiOverride::GetNodeOverrideInt(a_target, isFemale, nodeName.c_str(), 0, -1));
-						if (NiOverride::GetNodeOverrideFloat(a_target, isFemale, nodeName.c_str(), 2, -1) > 0.0) {
-							JMap::setInt(entry, "gloss", 1);
-						}
-						_add_and_get_tattoo(a_target, entry, i, true);
-					} else {
-						// Log no matching entry found
-					}
-				}
-			}
-			// Why no color, glow and gloss for Face, Hands, Feet ??? Is this a bug ? TODO  
-			area = "Face";
-			i = SLOTS(area);
-			while (i > 0) {
-				i -= 1;
-
-				RE::BSFixedString nodeName = string(area) + " [Ovl" + to_string(i) + "]";
-				path = NiOverride::GetNodeOverrideString(a_target, isFemale, nodeName.c_str(), 9, 0);
-				if (StringUtil::SubString(path, 0, prefix_len) == prefix.c_str()) {
-					JMap::setStr(a_template, "texture", RE::BSFixedString("*" + string(path).substr(prefix_len)));
-					JArray::clear(matches);
-					query_available_tattoos(a_template, matches);
-					if (JArray::count(matches)) {
-						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true);
-					} else {
-						// Log no matching entry found
-					}
-				}
-			}
-			area = "Hands";
-			i = SLOTS(area);
-			while (i > 0) {
-				i -= 1;
-
-				RE::BSFixedString nodeName = string(area) + " [Ovl" + to_string(i) + "]";
-				path = NiOverride::GetNodeOverrideString(a_target, isFemale, nodeName.c_str(), 9, 0);
-				if (StringUtil::SubString(path, 0, prefix_len) == prefix.c_str()) {
-					JMap::setStr(a_template, "texture", RE::BSFixedString("*" + string(path).substr(prefix_len)));
-					JArray::clear(matches);
-					query_available_tattoos(a_template, matches);
-					if (JArray::count(matches)) {
-						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true);
-					} else {
-						// Log no matching entry found
-					}
-				}
-			}
-			area = "Feet";
-			i = SLOTS(area);
-			while (i > 0) {
-				i -= 1;
-
-				RE::BSFixedString nodeName = string(area) + " [Ovl" + to_string(i) + "]";
-				path = NiOverride::GetNodeOverrideString(a_target, isFemale, nodeName.c_str(), 9, 0);
-				if (StringUtil::SubString(path, 0, prefix_len) == prefix.c_str()) {
-					JMap::setStr(a_template, "texture", RE::BSFixedString("*" + string(path).substr(prefix_len)));
-					JArray::clear(matches);
-					query_available_tattoos(a_template, matches);
-					if (JArray::count(matches)) {
-						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true);
-					} else {
-						// Log no matching entry found
-					}
-				}
-			}
-
-			JFormDB::setStr(a_target, ".SlaveTats.version", actor_version);
-			JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
-		}
-
-		JValue::cleanPool("SlaveTats-upgrade_tattoos");
-		*/
-
 		return upgrade_tattoos_2_0_0(a_target);
 	}
 
@@ -402,6 +291,10 @@ namespace slavetats_ng
 				return true;
 			}
 		}
+
+		// Important, initialize also SlaveTats tattoos here, because add_and_get_tattoo_internal doesn't do this, and synchronize_tattoos removes the complete
+		// SlaveTats JContainer record for this actor. So, I had the bug, that SlaveTats.version never became 2.0.0
+		upgrade_tattoos(a_target);
 
 		return false;
 	}
@@ -438,11 +331,6 @@ namespace slavetats_ng
 			logger::info("a_target->Is3DLoaded == false, aborting synchronize_tattoos, a_target = {}", (void*)a_target);
 			return true;
 		}
-
-		//logger::info("synchronize_tattoos_internal: current thread id = {}", slavetats_ng::threading::thread_id_to_string(std::this_thread::get_id()));
-		//logger::info("main thread id = {}", slavetats_ng::threading::thread_id_to_string(slavetats_ng::threading::System::get_instance().main_thread_id()));
-
-		// std::this_thread::sleep_for(100ms);
 
 		RE::TESNPC* actor_base = a_target->GetActorBase();
 		if (!actor_base) {
@@ -548,6 +436,9 @@ namespace slavetats_ng
 			int on_face_count = JArray::count(on_face);
 			int on_hands_count = JArray::count(on_hands);
 			int on_feet_count = JArray::count(on_feet);
+
+			//logger::info("on_body_count = {}, on_face_count = {}, on_hands_count = {}, on_feet_count = {}",
+			//	on_body_count, on_face_count, on_hands_count, on_feet_count);
 
 			int external_on_body_count = JArray::count(external_on_body);
 			int external_on_face_count = JArray::count(external_on_face);

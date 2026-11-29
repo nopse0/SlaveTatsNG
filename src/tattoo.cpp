@@ -67,8 +67,8 @@ namespace slavetats_ng
 		}
 
 		int applied = JFormDB::getObj(a_target, ".SlaveTats.applied");
-		//logger::info("get_applied_tattoos_by_area, applied={}", applied);
-		//_log_jcontainer(applied, "  ");
+		// logger::info("get_applied_tattoos_by_area, applied={}", applied);
+		// _log_jcontainer(applied, "  ");
 		if (applied == 0) {
 			return false;
 		}
