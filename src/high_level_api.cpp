@@ -8,17 +8,15 @@ using std::string;
 
 namespace slavetats_ng
 {
-	fail_t simple_add_tattoo(RE::Actor* a_target, RE::BSFixedString a_section, RE::BSFixedString a_name, int a_color,
-		bool a_last, bool a_silent, float a_alpha)
+	// Returns the opposite than SlaveTats.simple_add_tattoo does (true on error, and false on success), otherwise I can't use
+	// my existing latent 'add_tattoo' function for this 
+	fail_t simple_add_tattoo_ng(RE::Actor* a_target, RE::BSFixedString a_section, RE::BSFixedString a_name, int a_color,
+		bool a_last, float a_alpha, std::optional<RE::VMStackID> a_stack_id)
 	{
 		if (!a_target) {
 			logger::info("a_target is null");
 			return true;
 		}
-
-		// if (a_name == "mzinDirtFaceFX") {
-		// 	logger::info("Debugging mzinDirtFaceFX");
-		//}
 
 		int a_template = JValue::addToPool(JMap::object(), "SlaveTatsHighLevel");
 		int matches = JValue::addToPool(JArray::object(), "SlaveTatsHighLevel");
@@ -29,7 +27,7 @@ namespace slavetats_ng
 
 		if (query_available_tattoos(a_template, matches)) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
+			return true;
 		}
 
 		tattoo = JValue::addToPool(JArray::getObj(matches, 0), "SlaveTatsHighLevel");
@@ -40,32 +38,32 @@ namespace slavetats_ng
 
 		if (query_applied_tattoos(a_target, a_template, matches)) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
+			return true;
 		}
 
 		if (JArray::count(matches) > 0) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
-		}
-
-		if (add_tattoo(a_target, tattoo, -1, false, true)) {
-			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
-		}
-
-		if (a_last) {
-			if (synchronize_tattoos(a_target, a_silent)) {
-				JValue::cleanPool("SlaveTatsHighLevel");
-				return false;
-			}
+			return true;
 		}
 
 		JValue::cleanPool("SlaveTatsHighLevel");
-		return true;
+
+		if (a_last) {
+			if (synchronize_tattoos(a_target, std::nullopt)) {
+				return true;
+			}
+		}
+		
+		if (add_tattoo(a_target, tattoo, -1, false, a_stack_id)) {
+			return true;  // error
+		}
+
+		return false;  // no error
 	}
 
-	fail_t simple_remove_tattoo(RE::Actor* a_target, RE::BSFixedString a_section, RE::BSFixedString a_name,
-		bool a_last, bool a_silent)
+	// This also returns true on error, so that everything is consistent
+	bool simple_remove_tattoo_ng(RE::Actor* a_target, RE::BSFixedString a_section, RE::BSFixedString a_name,
+		bool a_last)
 	{
 		if (!a_target) {
 			logger::info("a_target is null");
@@ -81,30 +79,30 @@ namespace slavetats_ng
 
 		if (query_applied_tattoos(a_target, a_template, matches)) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
+			return true;
 		}
 
 		if (JArray::count(matches) == 0) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
+			return true;
 		}
 
 		tattoo = JValue::addToPool(JArray::getObj(matches, 0), "SlaveTatsHighLevel");
 
-		if (remove_tattoos(a_target, tattoo, true, true)) {
+		if (remove_tattoos(a_target, tattoo, true)) {
 			JValue::cleanPool("SlaveTatsHighLevel");
-			return false;
+			return true;
 		}
 
 		if (a_last) {
-			if (synchronize_tattoos(a_target, a_silent)) {
+			if (synchronize_tattoos(a_target, std::nullopt)) {
 				JValue::cleanPool("SlaveTatsHighLevel");
-				return false;
+				return true;
 			}
 		}
 
 		JValue::cleanPool("SlaveTatsHighLevel");
-		return true;
+		return false;
 	}
 
 }

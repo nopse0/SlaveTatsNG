@@ -34,20 +34,6 @@ namespace slavetats_ng
 				return ng::upgrade_tattoos(a_target);
 			}
 
-			//fail_t synchronize_tattoos(RE::StaticFunctionTag*, RE::Actor* a_target, bool a_silent = false)
-			//{
-			//	fail_t      result = false;
-			//	// std::thread t1{
-			//	//	[&] {
-			//			logger::info("in papyrus synchronize_tattoos, a_target = {}", (void*)a_target);
-			//			result = ng::synchronize_tattoos(a_target, a_silent);
-			//			//logger::info("result is {}", result);
-			//	//	}
-			//	//};
-			//	//t1.join();
-			//	return result;
-			//}
-
 			RE::BSScript::LatentStatus synchronize_tattoos(
 				RE::BSScript::Internal::VirtualMachine* a_vm,
 				RE::VMStackID a_stack_id,

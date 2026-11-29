@@ -40,19 +40,19 @@ namespace slavetats_ng
 			
 			fail_t _remove_tattoos(RE::StaticFunctionTag*, RE::Actor* a_target, int a_template, bool a_ignore_lock = false, bool a_silent = false)
 			{
-				return ng::_remove_tattoos(a_target, a_template, a_ignore_lock, a_silent);
+				return ng::_remove_tattoos(a_target, a_template, a_ignore_lock);
 			}
 
 			fail_t remove_tattoos(RE::StaticFunctionTag*, RE::Actor* a_target, int a_template, bool a_ignore_lock = false,
 				bool a_silent = false)
 			{
-				return ng::remove_tattoos(a_target, a_template, a_ignore_lock, a_silent);
+				return ng::remove_tattoos(a_target, a_template, a_ignore_lock);
 			}
 
 			fail_t remove_tattoo_from_slot(RE::StaticFunctionTag*, RE::Actor* a_target, RE::BSFixedString a_area, int a_slot, bool a_ignore_lock = false,
 				bool a_silent = false)
 			{
-				return ng::remove_tattoo_from_slot(a_target, a_area, a_slot, a_ignore_lock, a_silent);
+				return ng::remove_tattoo_from_slot(a_target, a_area, a_slot, a_ignore_lock);
 			}
 
 			fail_t query_applied_tattoos_with_attribute(RE::StaticFunctionTag*, RE::Actor* a_target, RE::BSFixedString a_attrib, int a_matches,
@@ -67,24 +67,63 @@ namespace slavetats_ng
 				return ng::has_applied_tattoos_with_attribute(a_target, a_attrib, a_except_area, a_except_slot);
 			}
 
-			int _add_and_get_tattoo(RE::StaticFunctionTag*, RE::Actor* a_target, int a_tattoo, int a_slot = -1, bool a_ignore_lock = false,
-				   bool a_silent = false)
+			RE::BSScript::LatentStatus _add_and_get_tattoo(
+				RE::BSScript::Internal::VirtualMachine* a_vm,
+				RE::VMStackID                           a_stack_id,
+				RE::StaticFunctionTag*,
+				RE::Actor* a_target,
+				int        a_tattoo,
+				int        a_slot,
+				bool       a_ignore_lock,
+				bool       a_silent)
 			{
-				return ng::_add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_silent);
+				auto err = ng::add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_stack_id);
+				if (!err) {
+					return RE::BSScript::LatentStatus::kStarted;
+				} else {
+					a_vm->ReturnLatentResult(a_stack_id, std::int32_t{ 0 });  // error, return tattoo 0
+					return RE::BSScript::LatentStatus::kStarted;
+				}
 			}
 
-			int add_and_get_tattoo(RE::StaticFunctionTag*, RE::Actor* a_target, int a_tattoo, int a_slot = -1, bool a_ignore_lock = false,
-				   bool a_silent = false, bool a_try_upgrade = true)
+			RE::BSScript::LatentStatus add_and_get_tattoo(
+				RE::BSScript::Internal::VirtualMachine* a_vm,
+				RE::VMStackID                           a_stack_id,
+				RE::StaticFunctionTag*,
+				RE::Actor* a_target,
+				int        a_tattoo,
+				int        a_slot,
+				bool       a_ignore_lock,
+				bool       a_silent,
+				bool       a_try_upgrade)
 			{
-				return ng::add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_silent, a_try_upgrade);
+				auto err = ng::add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_stack_id);
+				if (!err) {
+					return RE::BSScript::LatentStatus::kStarted;
+				} else {
+					a_vm->ReturnLatentResult(a_stack_id, std::int32_t{ 0 }); // error, return tattoo 0
+					return RE::BSScript::LatentStatus::kStarted;
+				}
 			}
 
-			fail_t add_tattoo(RE::StaticFunctionTag*, RE::Actor* a_target, int a_tattoo, int a_slot = -1, bool a_ignore_lock = false,
-				bool a_silent = false)
+			RE::BSScript::LatentStatus add_tattoo(
+				RE::BSScript::Internal::VirtualMachine* a_vm,
+				RE::VMStackID                           a_stack_id,
+				RE::StaticFunctionTag*,
+				RE::Actor* a_target,
+				int        a_tattoo,
+				int		   a_slot,
+				bool       a_ignore_lock,
+				bool       a_silent)
 			{
-				return ng::add_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_silent = false);
+				auto err = ng::add_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_stack_id);
+				if (!err) {
+					return RE::BSScript::LatentStatus::kStarted;
+				} else {
+					a_vm->ReturnLatentResult(a_stack_id, err ); // error, return true
+					return RE::BSScript::LatentStatus::kStarted;
+				}
 			}
-
 
 			void register_functions(const char* clazz, RE::BSScript::IVirtualMachine* vm)
 			{
@@ -97,10 +136,9 @@ namespace slavetats_ng
 				vm->RegisterFunction("remove_tattoo_from_slot", clazz, remove_tattoo_from_slot);
 				vm->RegisterFunction("query_applied_tattoos_with_attribute", clazz, query_applied_tattoos_with_attribute);
 				vm->RegisterFunction("has_applied_tattoos_with_attribute", clazz, has_applied_tattoos_with_attribute);
-				vm->RegisterFunction("_add_and_get_tattoo", clazz, _add_and_get_tattoo);
-				vm->RegisterFunction("add_and_get_tattoo", clazz, add_and_get_tattoo);
-				vm->RegisterFunction("add_tattoo", clazz, add_tattoo);
-
+				vm->RegisterLatentFunction<int>("_add_and_get_tattoo", clazz, _add_and_get_tattoo);
+				vm->RegisterLatentFunction<int>("add_and_get_tattoo", clazz, add_and_get_tattoo);
+				vm->RegisterLatentFunction<bool>("add_tattoo", clazz, add_tattoo);
 			}
 
 		}

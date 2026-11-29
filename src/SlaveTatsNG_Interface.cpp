@@ -12,8 +12,8 @@ namespace slavetats
 {
 	Addresses addresses_instance = {
 		Addresses::version,
-		slavetats_ng::simple_add_tattoo,
-		slavetats_ng::simple_remove_tattoo,
+		slavetats_ng::simple_add_tattoo_ng,
+		slavetats_ng::simple_remove_tattoo_ng,
 		slavetats_ng::synchronize_tattoos_compat,
 		slavetats_ng::log_tattoo,
 

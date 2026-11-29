@@ -25,7 +25,7 @@ namespace slavetats
 			enum
 			{
 				// This header is for interface version one
-				version = 1,
+				version = 2,
 			};
 
 			uint32_t current_version;
@@ -36,8 +36,8 @@ namespace slavetats
 			}
 
 			// public api
-			fail_t (*simple_add_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, int color, bool last, bool silent, float alpha);
-			fail_t (*simple_remove_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, bool last, bool silent);
+			fail_t (*simple_add_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, int color, bool last, float alpha, std::optional<RE::VMStackID> a_stack_id);
+			fail_t (*simple_remove_tattoo)(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, bool last);
 			fail_t (*synchronize_tattoos)(RE::Actor* target, bool silent);
 			void (*log_tattoo)(RE::BSFixedString message, int tattoo);
 
@@ -49,13 +49,13 @@ namespace slavetats
 			fail_t (*query_applied_tattoos)(RE::Actor* target, int a_template, int matches, RE::BSFixedString except_area, int except_slot);
 			fail_t (*query_applied_tattoos_with_attribute)(RE::Actor* target, RE::BSFixedString attrib, int matches, RE::BSFixedString except_area, int except_slot);
 			bool (*has_applied_tattoos_with_attribute)(RE::Actor* target, RE::BSFixedString attrib, RE::BSFixedString except_area, int except_slot);
-			fail_t (*remove_tattoos)(RE::Actor* target, int a_template, bool ignore_lock, bool silent);
-			fail_t (*remove_tattoo_from_slot)(RE::Actor* target, RE::BSFixedString area, int slot, bool ignore_lock, bool silent);
+			fail_t (*remove_tattoos)(RE::Actor* target, int a_template, bool ignore_lock);
+			fail_t (*remove_tattoo_from_slot)(RE::Actor* target, RE::BSFixedString area, int slot, bool ignore_lock);
 			int (*get_applied_tattoo_in_slot)(RE::Actor* target, RE::BSFixedString area, int slot);
 			fail_t (*get_applied_tattoos_by_area)(RE::Actor* target, int on_body, int on_face, int on_hands, int on_feet);
 			fail_t (*external_slots)(RE::Actor* target, RE::BSFixedString area, int matches);
-			fail_t (*add_tattoo)(RE::Actor* target, int tattoo, int slot, bool ignore_lock, bool silent);
-			int (*add_and_get_tattoo)(RE::Actor* target, int tattoo, int slot, bool ignore_lock, bool silent, bool try_upgrade);
+			fail_t (*add_tattoo)(RE::Actor* target, int tattoo, int slot, bool ignore_lock, std::optional<RE::VMStackID> a_stack_id);
+			fail_t (*add_and_get_tattoo)(RE::Actor* target, int tattoo, int slot, bool ignore_lock, std::optional<RE::VMStackID> a_stack_id);
 			RE::TESForm* (*get_form)(int tattoo, RE::BSFixedString plugin_field, RE::BSFixedString formid_field, RE::TESForm* a_default);
 			void (*_log_jcontainer)(int jc, RE::BSFixedString indent);
 
@@ -91,13 +91,15 @@ namespace slavetats
 
 	using namespace slavetats::interface;
 
+	// Returns true on error (unlike SlaveTats)
 	inline bool simple_add_tattoo(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, int color = 0, bool last = true, bool silent = false, float alpha = 1.0)
 	{
-		return address_holder::get()->iface->simple_add_tattoo(target, section, name, color, last, silent, alpha);
+		return address_holder::get()->iface->simple_add_tattoo(target, section, name, color, last, alpha, std::nullopt);
 	}
+	// Returns true on error (unlike SlaveTats)
 	inline bool simple_remove_tattoo(RE::Actor* target, RE::BSFixedString section, RE::BSFixedString name, bool last = true, bool silent = false)
 	{
-		return address_holder::get()->iface->simple_remove_tattoo(target, section, name, last, silent);
+		return address_holder::get()->iface->simple_remove_tattoo(target, section, name, last);
 	}
 	inline bool synchronize_tattoos(RE::Actor* target, bool silent = false)
 	{
@@ -135,13 +137,13 @@ namespace slavetats
 	{
 		return address_holder::get()->iface->has_applied_tattoos_with_attribute(target, attrib, except_area, except_slot);
 	}
-	inline bool remove_tattoos(RE::Actor* target, int a_template, bool ignore_lock = false, bool silent = false)
+	inline bool remove_tattoos(RE::Actor* target, int a_template, bool ignore_lock = false)
 	{
-		return address_holder::get()->iface->remove_tattoos(target, a_template, ignore_lock, silent);
+		return address_holder::get()->iface->remove_tattoos(target, a_template, ignore_lock);
 	}
-	inline bool remove_tattoo_from_slot(RE::Actor* target, RE::BSFixedString area, int slot, bool ignore_lock = false, bool silent = false)
+	inline bool remove_tattoo_from_slot(RE::Actor* target, RE::BSFixedString area, int slot, bool ignore_lock = false)
 	{
-		return address_holder::get()->iface->remove_tattoo_from_slot(target, area, slot, ignore_lock, silent);
+		return address_holder::get()->iface->remove_tattoo_from_slot(target, area, slot, ignore_lock);
 	}
 	inline int get_applied_tattoo_in_slot(RE::Actor* target, RE::BSFixedString area, int slot)
 	{
@@ -155,14 +157,14 @@ namespace slavetats
 	{
 		return address_holder::get()->iface->external_slots(target, area, matches);
 	}
-	inline bool add_tattoo(RE::Actor* target, int tattoo, int slot = -1, bool ignore_lock = false, bool silent = false)
+	inline bool add_tattoo(RE::Actor* target, int tattoo, int slot = -1, bool ignore_lock = false)
 	{
-		return address_holder::get()->iface->add_tattoo(target, tattoo, slot, ignore_lock, silent);
+		return address_holder::get()->iface->add_tattoo(target, tattoo, slot, ignore_lock, std::nullopt);
 	}
-	inline int add_and_get_tattoo(RE::Actor* target, int tattoo, int slot = -1, bool ignore_lock = false, bool silent = false,
-		bool try_upgrade = true)
+	// This only returns, if starting the latent function was successful, not the added tattoo, so this function isn't very useful
+	inline fail_t add_and_get_tattoo(RE::Actor* target, int tattoo, int slot = -1, bool ignore_lock = false, bool try_upgrade = true)
 	{
-		return address_holder::get()->iface->add_and_get_tattoo(target, tattoo, slot, ignore_lock, silent, try_upgrade);
+		return address_holder::get()->iface->add_and_get_tattoo(target, tattoo, slot, ignore_lock, std::nullopt);
 	}
 	inline RE::TESForm* get_form(int tattoo, RE::BSFixedString plugin_field, RE::BSFixedString formid_field, RE::TESForm* a_default = nullptr)
 	{

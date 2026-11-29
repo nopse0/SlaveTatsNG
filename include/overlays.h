@@ -11,4 +11,5 @@ namespace slavetats_ng
 	fail_t synchronize_tattoos_compat(RE::Actor* a_target, bool a_silent);
 	fail_t synchronize_tattoos(RE::Actor* a_target, std::optional<RE::VMStackID> a_stack_id);
 	fail_t synchronize_tattoos_internal(RE::Actor* a_target, bool* a_to_be_continued);
+	fail_t add_overlays_internal(RE::Actor* a_target, bool* a_to_be_continued);
 }

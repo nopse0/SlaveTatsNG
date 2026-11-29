@@ -10,7 +10,6 @@
 #include "config.h"
 #include "threading.h"
 #include "synchronizer.h"
-//#include <future>
 
 #include "overlays.h"
 
@@ -232,9 +231,18 @@ namespace slavetats_ng
 					JMap::setFlt(i, "specularStrength", gloss != 0 ? 5.0f : 0.0f);
 				}
 			}
-
 			JFormDB::setStr(a_target, ".SlaveTats.version", actor_version);
 			JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
+		} else {
+			if (JFormDB::getObj(a_target, ".SlaveTats.applied")) {
+				// Only migration from 1.0.0 to 2.0.0 supported
+				logger::critical("upgrade_tattoos_2_0_0: Migration failed, only migration from .SlaveTats.version 1.0.0 to 2.0.0 supported");
+				return true;  // error
+			} else {
+				JFormDB::setObj(a_target, ".SlaveTats.applied", JArray::object());
+				JFormDB::setStr(a_target, ".SlaveTats.version", actor_version);
+				JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
+			}
 		}
 
 		return false;
@@ -242,6 +250,7 @@ namespace slavetats_ng
 	
 	fail_t upgrade_tattoos(RE::Actor* a_target) 
 	{
+		/*
 		if (!a_target) {
 			logger::info("a_target is null");
 			return true;
@@ -289,7 +298,7 @@ namespace slavetats_ng
 						if (NiOverride::GetNodeOverrideFloat(a_target, isFemale, nodeName.c_str(), 2, -1) > 0.0) {
 							JMap::setInt(entry, "gloss", 1);
 						}
-						_add_and_get_tattoo(a_target, entry, i, true, false);
+						_add_and_get_tattoo(a_target, entry, i, true);
 					} else {
 						// Log no matching entry found
 					}
@@ -309,7 +318,7 @@ namespace slavetats_ng
 					query_available_tattoos(a_template, matches);
 					if (JArray::count(matches)) {
 						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true, false);
+						_add_and_get_tattoo(a_target, entry, i, true);
 					} else {
 						// Log no matching entry found
 					}
@@ -328,7 +337,7 @@ namespace slavetats_ng
 					query_available_tattoos(a_template, matches);
 					if (JArray::count(matches)) {
 						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true, false);
+						_add_and_get_tattoo(a_target, entry, i, true);
 					} else {
 						// Log no matching entry found
 					}
@@ -347,7 +356,7 @@ namespace slavetats_ng
 					query_available_tattoos(a_template, matches);
 					if (JArray::count(matches)) {
 						entry = JArray::getObj(matches, 0);
-						_add_and_get_tattoo(a_target, entry, i, true, false);
+						_add_and_get_tattoo(a_target, entry, i, true);
 					} else {
 						// Log no matching entry found
 					}
@@ -359,8 +368,42 @@ namespace slavetats_ng
 		}
 
 		JValue::cleanPool("SlaveTats-upgrade_tattoos");
+		*/
 
 		return upgrade_tattoos_2_0_0(a_target);
+	}
+
+	fail_t add_overlays_internal(RE::Actor* a_target, bool* a_to_be_continued)
+	{
+		if (a_to_be_continued) {
+			*a_to_be_continued = false;
+		}
+
+		logger::info("add_overlays_internal: a_target = {}", (void*)a_target);
+
+		if (!a_target) {
+			logger::info("a_target is null");
+			return true;
+		}
+
+		if (!a_target->Is3DLoaded()) {
+			logger::info("a_target->Is3DLoaded == false, aborting initialize_tattoos, a_target = {}", (void*)a_target);
+			return true;
+		}
+
+		if (!NiOverride::HasOverlays(a_target)) {
+			NiOverride::AddOverlays(a_target);
+			if (a_to_be_continued) {
+				*a_to_be_continued = true;
+				return false;
+			}
+			if (!NiOverride::HasOverlays(a_target)) {
+				logger::error("AddOverlays failed");
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	fail_t synchronize_tattoos_internal(RE::Actor* a_target, bool* a_to_be_continued)
@@ -411,6 +454,10 @@ namespace slavetats_ng
 		fail_t lockFailed = ni_node_override_lock::lock(a_target);
 		if (lockFailed) {
 			logger::info("could not get ni_node_override_lock");
+			if (a_to_be_continued) {
+				*a_to_be_continued = true;
+				return false;
+			}
 			return true;
 		}
 
@@ -466,7 +513,7 @@ namespace slavetats_ng
 					i -= 1;
 
 					if (find_required_tattoo(applied, JArray::getObj(applied, i)) < 0) {
-						remove_tattoos(a_target, JArray::getObj(applied, i), true, true);
+						remove_tattoos(a_target, JArray::getObj(applied, i), true);
 						loop = true;
 					}
 				}
@@ -923,8 +970,7 @@ namespace slavetats_ng
 		// After my tests, native fuction calls from the Papyrus VM are _not_ executed concurrently to the Skyrim main thread,
 		// but I also call this from the ImGui render thread, so I cannot execute this directly
 		SKSE::GetTaskInterface()->AddTask([a_target, a_stack_id] {
-			synchronizer::synchronizer::get_instance().schedule(a_target->GetFormID(), 0, a_stack_id);
-			//synchronize_tattoos_internal(a_target, nullptr);
+			synchronizer::synchronizer::get_instance().schedule_sync(a_target->GetFormID(), 0, a_stack_id);
 		});
 		return false;
 	}

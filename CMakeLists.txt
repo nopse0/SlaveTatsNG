@@ -6,7 +6,7 @@ message("Using toolchain file ${CMAKE_TOOLCHAIN_FILE}.")
 ########################################################################################################################
 project(
         SlaveTatsNG
-        VERSION 0.9.2
+        VERSION 0.9.3
         DESCRIPTION "SlaveTats as SKSE plugin."
         LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
@@ -68,6 +68,7 @@ set(headers
 	include/skee_addresses.h
 	include/nioverride_impl_legacy.h
 	include/synchronizer.h
+	include/slots.h
 	src/PCH.h
 )
 
@@ -106,6 +107,7 @@ set(sources ${sources}
 	src/nioverride_impl_legacy.cpp
 	src/synchronizer.cpp
 	src/synchronizer_serde.cpp
+	src/slots.cpp
 	src/main_loop.cpp
 )
 

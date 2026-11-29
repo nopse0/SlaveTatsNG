@@ -52,8 +52,7 @@ namespace
 				slavetats_ng::jcwrapper::JFormDB::setInt(actor, ".SlaveTats.updated", 1);
 				auto formId = actor->GetFormID();
 				SKSE::GetTaskInterface()->AddTask([formId]() {
-					slavetats_ng::synchronizer::synchronizer::get_instance().schedule(formId, 3, {});
-					//slavetats_ng::synchronize_tattoos(actor, true);
+					slavetats_ng::synchronizer::synchronizer::get_instance().schedule_sync(formId, 3, std::nullopt);
 				});
 			}
 			return RE::BSEventNotifyControl::kContinue;

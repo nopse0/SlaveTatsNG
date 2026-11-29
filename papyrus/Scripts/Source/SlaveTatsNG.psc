@@ -23,9 +23,14 @@ string function PREFIX() global native
 int function SLOTS(string area) global native
 
 ; defined in high_level_api.cpp
-bool function simple_add_tattoo(Actor target, string section, string name, int color = 0, bool last = true, bool silent = false, float alpha = 1.0) global native
-bool function simple_remove_tattoo(Actor target, string section, string name, bool last = true, bool silent = false) global native
-
+bool function simple_add_tattoo_ng(Actor target, string section, string name, int color = 0, bool last = true, bool silent = false, float alpha = 1.0) global native
+bool function simple_add_tattoo(Actor target, string section, string name, int color = 0, bool last = true, bool silent = false, float alpha = 1.0) global
+    return !SlaveTatsNG.simple_add_tattoo_ng(target, section, name, color, last, silent, alpha)
+EndFunction
+bool function simple_remove_tattoo_ng(Actor target, string section, string name, bool last = true, bool silent = false) global native
+bool function simple_remove_tattoo(Actor target, string section, string name, bool last = true, bool silent = false) global
+	return !SlaveTatsNG.simple_remove_tattoo_ng(target, section, name, last, silent)
+endfunction
 ; defined in query.cpp
 bool function tattoo_matches(int template, int tattoo, bool include_configurable = false) global native
 bool function is_tattoo(int tattoo) global native

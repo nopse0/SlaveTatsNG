@@ -5,6 +5,7 @@
 #include "primary_api.h"
 #include "query.h"
 #include "logging.h"
+#include "synchronizer.h"
 #include <cstring>
 #include "tattoo.h"
 
@@ -156,7 +157,7 @@ namespace slavetats_ng
 		return -1;
 	}
 
-	fail_t _remove_tattoos(RE::Actor* a_target, int a_template, bool a_ignore_lock, [[maybe_unused]] bool a_silent)
+	fail_t _remove_tattoos(RE::Actor* a_target, int a_template, bool a_ignore_lock)
 	{
 		if (!a_target) {
 			logger::info("a_target is null");
@@ -188,7 +189,7 @@ namespace slavetats_ng
 		return failed;
 	}
 
-	fail_t remove_tattoos(RE::Actor* a_target, int a_template, bool a_ignore_lock, bool a_silent)
+	fail_t remove_tattoos(RE::Actor* a_target, int a_template, bool a_ignore_lock)
 	{
 		if (!a_target) {
 			logger::info("a_target is null");
@@ -201,11 +202,10 @@ namespace slavetats_ng
 			return true;
 		}
 
-		return _remove_tattoos(a_target, a_template, a_ignore_lock, a_silent);
+		return _remove_tattoos(a_target, a_template, a_ignore_lock);
 	}
 
-	fail_t remove_tattoo_from_slot(RE::Actor* a_target, RE::BSFixedString a_area, int a_slot, bool a_ignore_lock,
-		bool a_silent) 
+	fail_t remove_tattoo_from_slot(RE::Actor* a_target, RE::BSFixedString a_area, int a_slot, bool a_ignore_lock) 
 	{
 		if (!a_target) {
 			logger::info("a_target is null");
@@ -217,7 +217,7 @@ namespace slavetats_ng
 		JMap::setStr(a_template, "area", a_area);
 		JMap::setInt(a_template, "slot", a_slot);
 
-		if (_remove_tattoos(a_target, a_template, a_ignore_lock, a_silent)) {
+		if (_remove_tattoos(a_target, a_template, a_ignore_lock)) {
 			JValue::cleanPool("SlaveTats-remove_tattoo_from_slot");
 			return true;
 		}
@@ -263,100 +263,22 @@ namespace slavetats_ng
 		return (bool)result;
 	}
 
-	int _add_and_get_tattoo(RE::Actor* a_target, int a_tattoo, int a_slot, bool a_ignore_lock, bool a_silent)
+	fail_t add_and_get_tattoo(RE::Actor* a_target, int a_tattoo, int a_slot, bool a_ignore_lock, std::optional<RE::VMStackID> a_stack_id)
 	{
 		if (!a_target) {
-			logger::info("a_target is null");
-			return 0;
-		}
-
-		RE::BSFixedString area = JMap::getStr(a_tattoo, "area");
-		RE::BSFixedString texture = JMap::getStr(a_tattoo, "texture");
-
-		if (a_slot == -1 && JMap::hasKey(a_tattoo, "slot")) {
-			a_slot = JMap::getInt(a_tattoo, "slot");
-		}
-
-		if (a_slot == -1) {
-			a_slot = _available_slot(a_target, area);
-		}
-		if (a_slot == -1) {
-			return 0;
-		}
-
-		if (remove_tattoo_from_slot(a_target, area, a_slot, a_ignore_lock, a_silent)) {
-			return 0;
-		}
-
-		if (texture == "") {
-			return a_tattoo;
-		}
-
-		const std::string path = std::string(ROOT()) + std::string(PREFIX()) + texture.c_str();
-		RE::BSResourceNiBinaryStream stream(path.c_str() + 5);  // skip "Data\"
-		if (!stream.good()) {
-			return 0;
-		}
-
-		RE::BSFixedString exclusion = JMap::getStr(a_tattoo, "excluded_by");
-		if (exclusion != "") {
-			if (has_applied_tattoos_with_attribute(a_target, exclusion)) {
-				return 0;
-			}
-		}
-
-		RE::BSFixedString requirement = JMap::getStr(a_tattoo, "requires");
-		if (requirement != "") {
-			if (!has_applied_tattoos_with_attribute(a_target, requirement)) {
-				return 0;
-			}
-		}
-
-		int applied = JFormDB::getObj(a_target, ".SlaveTats.applied");
-		if (applied == 0) {
-			applied = JValue::addToPool(JArray::object(), "SlaveTats-_add_and_get_tattoo");
-			JFormDB::setObj(a_target, ".SlaveTats.applied", applied);
-		}
-
-		int apply_tattoo = JValue::addToPool(JValue::shallowCopy(a_tattoo), "SlaveTats-_add_and_get_tattoo");
-		JMap::setInt(apply_tattoo, "slot", a_slot);
-		JArray::addObj(applied, apply_tattoo);
-		// _log_jcontainer(applied, "  ");
-
-		JFormDB::setInt(a_target, ".SlaveTats.updated", 1);
-
-		JValue::cleanPool("SlaveTats-_add_and_get_tattoo");
-
-		return apply_tattoo;
-	}
-
-	int add_and_get_tattoo(RE::Actor* a_target, int a_tattoo, int a_slot, bool a_ignore_lock,
-		bool a_silent, bool a_try_upgrade)
-	{
-		if (!a_target) {
-			logger::info("a_target is null");
-			return 0;
-		}
-
-		log_tattoo("Asked to add a tattoo", a_tattoo);
-		if (a_try_upgrade && upgrade_tattoos(a_target)) {
-			return 0;
-		}
-
-		return _add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_silent);
-	}
-
-	fail_t add_tattoo(RE::Actor* a_target, int a_tattoo, int a_slot, bool a_ignore_lock, bool a_silent)
-	{
-		if (!a_target) {
-			logger::info("a_target is null");
 			return true;
 		}
+		synchronizer::add_task_t task{ a_tattoo, a_slot, a_ignore_lock, a_stack_id, true };
+		return synchronizer::synchronizer::get_instance().schedule_add(a_target->GetFormID(), 0, task);
+	}
 
-		if (add_and_get_tattoo(a_target, a_tattoo, a_slot, a_ignore_lock, a_silent) == 0) {
+	fail_t add_tattoo(RE::Actor* a_target, int a_tattoo, int a_slot, bool a_ignore_lock, std::optional<RE::VMStackID> a_stack_id)
+	{
+		if (!a_target) {
 			return true;
 		}
-		return false;
+		synchronizer::add_task_t task{ a_tattoo, a_slot, a_ignore_lock, a_stack_id, false };
+		return synchronizer::synchronizer::get_instance().schedule_add(a_target->GetFormID(), 0, task);
 	}
 
 }
