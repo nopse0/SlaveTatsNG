@@ -250,14 +250,14 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 		logger::info("modReset = {}", ModReset);
 		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
 		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
-		std::string slaveTatsCompatibility = ini.GetValue("Config", "slaveTatsCompatibility", config->slavetats_compatibility ? "true" : "false");
-		config->slavetats_compatibility = (slaveTatsCompatibility == "true" || slaveTatsCompatibility == "1");
+		//std::string slaveTatsCompatibility = ini.GetValue("Config", "slaveTatsCompatibility", config->slavetats_compatibility ? "true" : "false");
+		//config->slavetats_compatibility = (slaveTatsCompatibility == "true" || slaveTatsCompatibility == "1");
 	}
-	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}, slavetats_compatibility {}",
+	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}",
 		config->skee_dll_name,
 		config->blank_texture_name,
-		config->use_vmhook,
-		config->slavetats_compatibility
+		config->use_vmhook
+		//config->slavetats_compatibility
 	);
 
 	InitializePapyrus();

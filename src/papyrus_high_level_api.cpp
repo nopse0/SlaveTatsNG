@@ -21,7 +21,7 @@ namespace slavetats_ng
 				bool              a_silent,
 				float             a_alpha)
 			{
-				auto err = ng::simple_add_tattoo_ng(a_target, a_section, a_name, a_color, a_last, a_stack_id, a_stack_id);
+				auto err = ng::simple_add_tattoo_ng(a_target, a_section, a_name, a_color, a_last, a_alpha, a_stack_id);
 				if (!err) {
 					return RE::BSScript::LatentStatus::kStarted;
 				} else {

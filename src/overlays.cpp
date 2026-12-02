@@ -1,5 +1,6 @@
 #include "jcontainers_wrapper.h"
 #include "constants.h"
+#include "nioverride_impl_current.h"
 #include "skse64_native_papyrus.h"
 #include "primary_api.h"
 #include "query.h"
@@ -21,55 +22,6 @@ using std::to_string;
 
 namespace slavetats_ng
 {
-	fail_t clear_overlay(RE::Actor* a_target, bool a_is_female, RE::BSFixedString a_area, int a_slot)
-	{
-		if (!a_target) {
-			logger::info("a_target is null");
-			return true;
-		}
-
-		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
-		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().blank_texture_name;
-		const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
-
-		// logger::info("blank_texture_name = {}", blankPrefix);
-		// logger::info("Applying {} to node {}", blankPrefix, nodeName);
-
-		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, blankPrefix.c_str(), true);
-		
-		if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
-			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blankPrefix.c_str(), true);
-
-		if (!compat) {
-			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
-				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
-		}
-
-		NiOverride::ApplyNodeOverrides(a_target);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 0);
-	
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 7, -1);
-		
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 0, -1);
-		
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 1, -1);
-		
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 8, -1);
-		
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 2, -1);
-		
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 3, -1);
-
-		logger::info("Cleared {}", nodeName.c_str());
-
-		return false;
-	}
-
 	fail_t clear_overlay_part1(RE::Actor* a_target, bool a_is_female, RE::BSFixedString a_area, int a_slot)
 	{
 		if (!a_target) {
@@ -80,18 +32,25 @@ namespace slavetats_ng
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 		
 		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().blank_texture_name;
-		const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
+		//const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 		
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, blankPrefix.c_str(), true);
 
 		if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
-			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blankPrefix.c_str(), true);
+			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, "", true);
 
-		if (!compat) {
-			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
-				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blankPrefix.c_str(), true);
-		}
+		//if (!compat) {
+		//if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
+		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, "", true);
+		//}
 
+		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 0, -1, 0, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 1, -1, 0.f, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 2, -1, 0.f, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 3, -1, 0.f, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 4, -1, 0.f, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 5, -1, 0.f, true);
+		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 7, -1, 0, true);
 		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 8, -1, 0.f, true);
 
 		return false;
@@ -106,26 +65,33 @@ namespace slavetats_ng
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 0);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3);
 
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 0);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 7, -1);
-
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 0, -1);
-
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 1, -1);
-
-		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 8, -1);
-
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 2, -1);
-
 		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 3, -1);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 4, -1);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 5, -1);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 7, -1);
+		NiOverride::RemoveNodeOverride(a_target, a_is_female, nodeName.c_str(), 8, -1);
 
 		logger::debug("Cleared {}", nodeName.c_str());
 
+		return false;
+	}
+
+	fail_t clear_overlay(RE::Actor* a_target, bool a_is_female, RE::BSFixedString a_area, int a_slot)
+	{
+		if (!a_target) {
+			logger::info("a_target is null");
+			return true;
+		}
+		clear_overlay_part1(a_target, a_is_female, a_area, a_slot);
+		NiOverride::ApplyNodeOverrides(a_target);
+		clear_overlay_part2(a_target, a_is_female, a_area, a_slot);
 		return false;
 	}
 
@@ -137,38 +103,43 @@ namespace slavetats_ng
 			return true;
 		}
 
-		const auto& blank_texture = slavetats_ng::config::Config::get_instance().blank_texture_name;
-		const auto& compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
+		// const auto& blank_texture = slavetats_ng::config::Config::get_instance().blank_texture_name;
+		// const auto& compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, a_diffuse_map.c_str(), true);
 		if (!a_bump_map.empty())
 			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, a_bump_map.c_str(), true);
-		else if (!compat) {
+		else {
 			// Unset bump map. Note: This doesn't remove the node override, it only sets it to the blank texture, but this should be no problem, I think
+			// 2. But only remove it, if HasNodeOverride=true, so the bump map from the original body/head, the overlay was cloned from, is kept
+			// Note: this also is not 100% correct, because once the overlay had a bump map override from SlaveTats or some other mod, there is
+			// no way back to the original bump map from the original body, we could only achieve this by calling RevertOverlay/RevertHeadOverlay, but this is
+			// expensive (time), and probably would also cause a 1 frame flicker
 			if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 1))
-				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, blank_texture.c_str(), true);
+				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 1, "", true);
 		}
-		if (!compat) {
-			if (!a_glow_map.empty())
-				NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, a_glow_map.c_str(), true);
-			else {
-				// Unset glow map
-				if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
-					NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, blank_texture.c_str(), true);
-			}
+		//if (!compat) {
+		if (!a_glow_map.empty())
+			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, a_glow_map.c_str(), true);
+		else {
+			// Unset glow map  (always, so there are no glow artifacts from former shader properties)
+			//if (NiOverride::HasNodeOverride(a_target, a_is_female, nodeName.c_str(), 9, 3))
+			NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 3, "", true);
 		}
-		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 7, -1, a_diffuse_color, true);
+		//}
 		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 0, -1, a_emissive_color, true);
 		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 1, -1, a_emissive_mult, true);
-		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 8, -1, a_alpha, true);
 		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 2, -1, a_glossiness, true);
 		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 3, -1, a_specular_strength, true);
-
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 4, -1, 0.f, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 5, -1, 0.f, true);
+		NiOverride::AddNodeOverrideInt(a_target, a_is_female, nodeName.c_str(), 7, -1, a_diffuse_color, true);
+		NiOverride::AddNodeOverrideFloat(a_target, a_is_female, nodeName.c_str(), 8, -1, a_alpha, true);
+		
 		logger::info("Applied {} = {}:{}:{}:{}", nodeName.c_str(), a_diffuse_map.c_str(), a_diffuse_color, a_emissive_color, a_glossiness);
 
 		return false;
-
 	}
 
 	fail_t apply_overlay_ex(RE::Actor* a_target, bool a_is_female, RE::BSFixedString a_area, int a_slot, RE::BSFixedString a_diffuse_map, int a_diffuse_color,
@@ -596,7 +567,9 @@ namespace slavetats_ng
 					bump = JMap::getStr(entry, "bump");
 					glow_map = JMap::getStr(entry, "glowTexture");
 					alpha = 1.0f - JMap::getFlt(entry, "invertedAlpha");
-					emissive_mult = JMap::getFlt(entry, "emissiveMult", 1.0f);
+					float default_emissive_mult;
+					if ((glow != 0) || !glow_map.empty()) default_emissive_mult = 1.0f; else default_emissive_mult = 0.0f;
+					emissive_mult = JMap::getFlt(entry, "emissiveMult", default_emissive_mult);
 					if (!bump.empty())
 						bump = string(prefix) + string(bump);
 					if (!glow_map.empty())
@@ -628,7 +601,9 @@ namespace slavetats_ng
 					bump = JMap::getStr(entry, "bump");
 					glow_map = JMap::getStr(entry, "glowTexture");
 					alpha = 1.0f - JMap::getFlt(entry, "invertedAlpha");
-					emissive_mult = JMap::getFlt(entry, "emissiveMult", 1.0f);
+					float default_emissive_mult;
+					if ((glow != 0) || !glow_map.empty()) default_emissive_mult = 1.0f; else default_emissive_mult = 0.0f;
+					emissive_mult = JMap::getFlt(entry, "emissiveMult", default_emissive_mult);
 					if (JArray::findInt(external_on_face, slot) < 0) {
 						if (!apply_overlay_ex_deferred(a_target, isFemale, "Face", slot, path, color, glow, glossiness, bump, alpha, specular_strength, glow_map, emissive_mult)) {
 							JArray::addObj(to_activate, entry);
@@ -656,7 +631,9 @@ namespace slavetats_ng
 					bump = JMap::getStr(entry, "bump");
 					glow_map = JMap::getStr(entry, "glowTexture");
 					alpha = 1.0f - JMap::getFlt(entry, "invertedAlpha");
-					emissive_mult = JMap::getFlt(entry, "emissiveMult", 1.0f);
+					float default_emissive_mult;
+					if ((glow != 0) || !glow_map.empty()) default_emissive_mult = 1.0f; else default_emissive_mult = 0.0f;
+					emissive_mult = JMap::getFlt(entry, "emissiveMult", default_emissive_mult);
 					if (JArray::findInt(external_on_hands, slot) < 0) {
 						if (!apply_overlay_ex_deferred(a_target, isFemale, "Hands", slot, path, color, glow, glossiness, bump, alpha, specular_strength, glow_map, emissive_mult)) {
 							JArray::addObj(to_activate, entry);
@@ -683,7 +660,9 @@ namespace slavetats_ng
 					bump = JMap::getStr(entry, "bump");
 					glow_map = JMap::getStr(entry, "glowTexture");
 					alpha = 1.0f - JMap::getFlt(entry, "invertedAlpha");
-					emissive_mult = JMap::getFlt(entry, "emissiveMult", 1.0f);
+					float default_emissive_mult;
+					if ((glow != 0) || !glow_map.empty()) default_emissive_mult = 1.0f; else default_emissive_mult = 0.0f;
+					emissive_mult = JMap::getFlt(entry, "emissiveMult", default_emissive_mult);
 					if (JArray::findInt(external_on_feet, slot) < 0) {
 						if (!apply_overlay_ex_deferred(a_target, isFemale, "Feet", slot, path, color, glow, glossiness, bump, alpha, specular_strength, glow_map, emissive_mult)) {
 							JArray::addObj(to_activate, entry);
