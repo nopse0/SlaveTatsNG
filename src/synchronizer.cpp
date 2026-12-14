@@ -43,6 +43,9 @@ namespace slavetats_ng
 				if (a_stack_id) {
 					existing->_sync_waiters.push_back(*a_stack_id);
 				}
+				// A task queued by schedule_add has _sync = false: without this, the sync
+				// asked for here never runs and a latent caller waits forever.
+				existing->_sync = true;
 				return;
 			}
 
