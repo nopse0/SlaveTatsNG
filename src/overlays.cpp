@@ -1,6 +1,5 @@
 #include "jcontainers_wrapper.h"
 #include "constants.h"
-#include "nioverride_impl_current.h"
 #include "skse64_native_papyrus.h"
 #include "primary_api.h"
 #include "query.h"
@@ -14,7 +13,10 @@
 
 #include "overlays.h"
 
-using namespace slavetats_ng::skee_wrapper;
+#include "nioverride.h"
+namespace NiOverride = slavetats_ng::nioverride;
+
+//using namespace slavetats_ng::skee_wrapper;
 using namespace slavetats_ng::jcwrapper;
 namespace StringUtil = skse64_native_papyrus;
 using std::string;

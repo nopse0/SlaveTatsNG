@@ -9,7 +9,11 @@
 #include <cstring>
 #include "tattoo.h"
 
-using namespace slavetats_ng::skee_wrapper;
+#include "nioverride.h"
+namespace NiOverride = slavetats_ng::nioverride;
+
+
+//using namespace slavetats_ng::skee_wrapper;
 using namespace slavetats_ng::jcwrapper;
 namespace StringUtil = skse64_native_papyrus;
 using std::string;

@@ -16,9 +16,12 @@ namespace slavetats_ng
 			static bind_native_function_t bind_native_function;
 		};
 
-
-
 	}
 
-
+	namespace vm
+	{
+		std::uintptr_t get_script_function(
+			const RE::BSFixedString& a_script_name,
+			const RE::BSFixedString& a_function_name);
+	}
 }

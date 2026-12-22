@@ -43,6 +43,7 @@ namespace slavetats_ng
 				if (a_stack_id) {
 					existing->_sync_waiters.push_back(*a_stack_id);
 				}
+				existing->_sync = true;  // a sync asked for while an add waits must still run
 				return;
 			}
 

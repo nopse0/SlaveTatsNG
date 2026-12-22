@@ -1,11 +1,10 @@
 #include "jcontainers_wrapper.h"
-#include "nioverride_wrapper.h"
+#include "nioverride.h"
 #include "papyrus_interface.h"
 #include "config.h"
 #include "threading.h"
 #include "utility.h"
 #include "cache.h"
-#include "skee_addresses.h"
 #include "overlays.h"
 #include "spdlog/cfg/helpers.h"
 #include "spdlog/sinks/sink.h"
@@ -197,7 +196,7 @@ namespace
 		case SKSE::MessagingInterface::kDataLoaded:
 			{
 				slavetats_ng::jcwrapper::JCWrapper::get_instance().Init();
-				slavetats_ng::skee_wrapper::NiOverride::Init();
+				slavetats_ng::nioverride::detail::init();
 				main_loop::install();
 				RegisterNiNodeSink();
 				InitializeSerialization(ModReset);

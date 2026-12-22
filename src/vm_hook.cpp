@@ -32,4 +32,40 @@ namespace slavetats_ng
 		
 
 	}
+
+	namespace vm
+	{
+		std::uintptr_t get_script_function(
+			const RE::BSFixedString& a_script_name,
+			const RE::BSFixedString& a_function_name)
+		{
+			RE::BSTSmartPointer<RE::BSScript::ObjectTypeInfo> typeInfo;
+			auto                                              vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			if (vm && vm->GetScriptObjectType(a_script_name, typeInfo) && typeInfo) {
+				auto funcIter = typeInfo->GetGlobalFuncIter();
+				auto numFuncs = typeInfo->GetNumGlobalFuncs();
+				for (std::uint32_t i = 0; i < numFuncs; ++i, ++funcIter) {
+					auto func = funcIter->func;
+					if (func && func->GetIsNative()) {
+						if (func->GetName() == a_function_name) {
+							auto           nativeFnAddr = reinterpret_cast<char*>(func.get());
+							char*          stdFunctionAddr = nativeFnAddr + 0x50;
+							std::uintptr_t rawFunctionAddress = *reinterpret_cast<std::uintptr_t*>(stdFunctionAddr);
+							if (rawFunctionAddress > 0x00010000) {  // simple validity check
+								logger::debug("vm::get_script_function: Found {}.{} at: {:X}", a_script_name, a_function_name, rawFunctionAddress);
+								return rawFunctionAddress;
+							} else {
+								logger::error("vm::get_script_function: {}.{} address is invalid: {:X}", a_script_name, a_function_name, rawFunctionAddress);
+								return 0;
+							}
+						}
+					}
+				}
+			}
+			logger::error("vm::get_script_function: script object {} not found", a_script_name);
+			return 0;
+		}
+
+	}
+
 }

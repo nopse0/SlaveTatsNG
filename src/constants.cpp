@@ -1,4 +1,5 @@
-#include "nioverride_wrapper.h"
+#include "nioverride.h"
+namespace NiOverride = slavetats_ng::nioverride;
 
 namespace slavetats_ng
 {
@@ -20,13 +21,13 @@ namespace slavetats_ng
 	int SLOTS(RE::BSFixedString a_area)
 	{
 		if (a_area == "Body")
-			return slavetats_ng::skee_wrapper::NiOverride::GetNumBodyOverlays();
+			return NiOverride::GetNumBodyOverlays();
 		else if (a_area == "Face")
-			return slavetats_ng::skee_wrapper::NiOverride::GetNumFaceOverlays();
+			return NiOverride::GetNumFaceOverlays();
 		else if (a_area == "Hands")
-			return slavetats_ng::skee_wrapper::NiOverride::GetNumHandsOverlays();
+			return NiOverride::GetNumHandOverlays();
 		else if (a_area == "Feet")
-			return slavetats_ng::skee_wrapper::NiOverride::GetNumFeetOverlays();
+			return NiOverride::GetNumFeetOverlays();
 		else
 			return 0;
 	}

@@ -20,7 +20,7 @@ namespace RE
 namespace slavetats_ng
 {
 
-	namespace skee
+	namespace skee_ns
 	{
 
 		using skee_u64 = std::uint64_t;

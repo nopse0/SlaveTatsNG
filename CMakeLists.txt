@@ -42,9 +42,6 @@ set(headers
 	include/jcontainers_wrapper.h
 	include/logging.h
 	include/ni_node_override_lock.h
-	include/nioverride_impl.h
-	include/nioverride_impl_current.h
-	include/nioverride_wrapper.h
 	include/overlays.h
 	include/papyrus_cache.h
 	include/papyrus_constants.h
@@ -65,10 +62,9 @@ set(headers
 	include/threading.h
 	include/vm_hook.h
 	include/utility.h
-	include/skee_addresses.h
-	include/nioverride_impl_legacy.h
 	include/synchronizer.h
 	include/slots.h
+	include/nioverride.h
 	src/PCH.h
 )
 
@@ -83,7 +79,6 @@ set(sources ${sources}
 	src/logging.cpp
 	src/main.cpp
 	src/ni_node_override_lock.cpp
-	src/nioverride_wrapper.cpp
 	src/overlays.cpp
 	src/papyrus_cache.cpp
 	src/papyrus_constants.cpp
@@ -102,12 +97,11 @@ set(sources ${sources}
 	src/tattoo_magic.cpp
 	src/threading.cpp
 	src/utility.cpp
-	src/skee_addresses.cpp
 	src/vm_hook.cpp
-	src/nioverride_impl_legacy.cpp
 	src/synchronizer.cpp
 	src/synchronizer_serde.cpp
 	src/slots.cpp
+	src/nioverride.cpp
 	src/main_loop.cpp
 )
 
