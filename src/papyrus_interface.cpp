@@ -53,8 +53,8 @@ namespace slavetats_ng
 
 		bool register_functions(RE::BSScript::IVirtualMachine* vm, bool install_vm_hook)
 		{
-			if (install_vm_hook)
-				slavetats_ng::vm_hook::vm_hook::install(vm);
+			//if (install_vm_hook)
+			//	slavetats_ng::vm_hook::vm_hook::install(vm);
 			constants::papyrus::register_functions(papyrus_class_name, vm);
 			cache::papyrus::register_functions(papyrus_class_name, vm);
 			high_level_api::papyrus::register_functions(papyrus_class_name, vm);
