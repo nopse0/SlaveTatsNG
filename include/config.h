@@ -4,19 +4,22 @@ namespace slavetats_ng
 {
 	namespace config
 	{
+		struct ConfigData
+		{
+			std::string logLevel = "info";
+			std::string logPatternFormat = "[%T.%f] [%=5t] [%n] [%L] [%s:%#] %v";
+			std::map<std::string, std::string> logLevels;
+			std::string skeeDllName = "skee64.dll";
+			std::string blankTextureName = R"(textures\actors\character\overlays\default.dds)";
+			int         modReset = 0;
+			bool        vmHook = false;
+		};
+
 		class Config : public singleton<Config>
 		{
 		public:
-			std::string skee_dll_name;
-			std::string blank_texture_name;
-			bool		use_vmhook;
-			//bool        slavetats_compatibility;
-		
-			Config() :
-				blank_texture_name("Actors\\Character\\slavetats\\blank.dds"),
-				use_vmhook(false)
-				//slavetats_compatibility(false)
-			{}
+			ConfigData  data;
 		};
+
 	}
 }

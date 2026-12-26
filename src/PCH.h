@@ -2,14 +2,7 @@
 
 #include <RE/Skyrim.h>
 #include <SKSE/SKSE.h>
-#include <SimpleIni.h>
-//#include <SKSEMenuFramework.h>
 #include <spdlog/pattern_formatter.h>
-//#ifndef _Windows_
-//	#define _Windows_
-//#endif
-//#include "FrontierAPI.h"
-#include <latch>
 #include <gsl/util>
 
 using namespace std::string_view_literals;
@@ -21,8 +14,6 @@ namespace slavetats_ng
 
 // Set on fatal errors, e.g. if I can't load my Forms from the .esp
 //inline bool ModDisabled = false;
-
-//inline FrontierAPI::IFrontier1* Frontier1 = nullptr;
 
 #define MAKE_DEFAULT_LOGGER(a_func, a_level_val)                                              \
                                                                                       \

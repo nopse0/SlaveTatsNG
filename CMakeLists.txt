@@ -111,44 +111,23 @@ set(sources ${sources}
 find_package(directxtk CONFIG REQUIRED)
 find_package(magic_enum CONFIG REQUIRED)
 find_package(xbyak CONFIG REQUIRED)
-find_package(nlohmann_json CONFIG REQUIRED)
 find_package(unofficial-hash-library)
-find_path(SIMPLEINI_INCLUDE_DIRS "SimpleIni.h")
+find_package(glaze CONFIG REQUIRED)
 
 add_commonlibsse_plugin(${PROJECT_NAME} SOURCES ${headers} ${sources})
 add_library("${PROJECT_NAME}::${PROJECT_NAME}" ALIAS "${PROJECT_NAME}")
 
-#target_include_directories(${PROJECT_NAME}
-#        PRIVATE
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/src>
-#		$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
-#        $<INSTALL_INTERFACE:src>
-#		)
-
-#target_include_directories(${PROJECT_NAME}
-#        PUBLIC
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-#		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/MCP>
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include>
-#		${CLIB_UTIL_INCLUDE_DIRS}
-#		)
-
 target_include_directories(${PROJECT_NAME}
         PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib/mcp>
-#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib/frontier>
-		${SIMPLEINI_INCLUDE_DIRS}
 )
 
 target_link_libraries(${PROJECT_NAME}
         PRIVATE
 		magic_enum::magic_enum
 		xbyak::xbyak
-		nlohmann_json::nlohmann_json
 		unofficial::hash-library
+		glaze::glaze
 )
 
 target_precompile_headers(${PROJECT_NAME}

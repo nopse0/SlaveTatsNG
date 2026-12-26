@@ -33,7 +33,7 @@ namespace slavetats_ng
 
 		RE::BSFixedString nodeName = string(a_area) + " [Ovl" + to_string(a_slot) + "]";
 		
-		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().blank_texture_name;
+		RE::BSFixedString blankPrefix = slavetats_ng::config::Config::get_instance().data.blankTextureName;
 		//const auto&       compat = slavetats_ng::config::Config::get_instance().slavetats_compatibility;
 		
 		NiOverride::AddNodeOverrideString(a_target, a_is_female, nodeName.c_str(), 9, 0, blankPrefix.c_str(), true);

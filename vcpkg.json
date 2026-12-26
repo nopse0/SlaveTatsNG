@@ -16,13 +16,12 @@
             "spdlog",
             "rapidcsv",
             "xbyak",
-            "nlohmann-json",
-            "simpleini",
             "toml11",
             "catch2",
             "magic-enum",
             "ms-gsl",
-            "hash-library"
+            "hash-library",
+            "glaze"
           ]
         }
     },

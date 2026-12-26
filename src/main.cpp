@@ -9,6 +9,7 @@
 #include "spdlog/cfg/helpers.h"
 #include "spdlog/sinks/sink.h"
 #include "synchronizer.h"
+#include "glaze/glaze.hpp"
 
 #include "SlaveTatsNG_InterFace.h"
 
@@ -19,7 +20,7 @@ namespace slavetats
 
 namespace slavetats_ng
 {
-	const char* const config_file = "data/skse/plugins/SlaveTatsNG/SlaveTatsNG.ini";
+	const char* const config_file = "data/skse/plugins/SlaveTatsNG/SlaveTatsNG.json";
 }
 
 namespace main_loop
@@ -69,65 +70,20 @@ namespace
 	{
 		SKSE::GetPapyrusInterface()->Register(
 			[](RE::BSScript::IVirtualMachine* vm) { return slavetats_ng::papyrus::register_functions(vm, 
-				slavetats_ng::config::Config::get_instance().use_vmhook); });
+				slavetats_ng::config::Config::get_instance().data.vmHook); });
 	}
 
-	void InitializeLoggers(std::optional<CSimpleIniA*> a_ini)
+	void InitializeLoggers(const slavetats_ng::config::ConfigData& cfg)
 	{
-		//event_chain::logger_custom::init_logger();
-		//fsm::logger_custom::init_logger();
-		//animation::logger_custom::init_logger();
-		//controller::logger_custom::init_logger();
-		//scanner::logger_custom::init_logger();
+		spdlog::set_pattern(cfg.logPatternFormat);
 
-		spdlog::level::level_enum global_level = spdlog::level::info;
-		std::string               cfg_string = "";
-
-		if (a_ini.has_value()) {
-			CSimpleIniA& ini = *a_ini.value();
-			const char*  global_level_str = ini.GetValue("Config", "LogLevel", "info");
-			logger::info("global_level_str = {}", global_level_str);
-			cfg_string = global_level_str;
-
-			const char* default_pattern = "[%T.%f] [%=5t] [%n] [%L] %v";
-			const char* custom_pattern = ini.GetValue("Config", "LogPatternFormat", default_pattern);
-			spdlog::set_pattern(custom_pattern);
-
-			// 2. Alle Custom-Logger aus der Sektion [LogLevels] auslesen
-			CSimpleIniA::TNamesDepend keys;
-			if (ini.GetAllKeys("LogLevels", keys)) {
-				for (const auto& key : keys) {
-					const char* custom_level = ini.GetValue("LogLevels", key.pItem, "info");
-					// Format anfügen: ,logger_name=level
-					cfg_string += std::format(",{}={}", key.pItem, custom_level);
-				}
-			}
-		} else {
-			logger::info("InitializeLogging no ini, using defaults");
-			cfg_string = "info";  // Fallback
-
-			// Fallback-Pattern für den Fehlerfall
-			if (auto def_logger = spdlog::default_logger()) {
-				for (auto& sink : def_logger->sinks()) {
-					sink->set_pattern("[%T.%f] [%n] [%L] %v");
-				}
-			}
+		std::string cfg_string = cfg.logLevel;
+		for (const auto& [logger_name, level] : cfg.logLevels) {
+			cfg_string += std::format(",{}={}", logger_name, level);
 		}
 
-		// 3. Magierunde: spdlog konfigurieren!
-		// Übergibt z.B.: "info,event_chain=debug,network=err"
-		logger::info("InitializeLoggers cfg_string = {}", cfg_string);
 		spdlog::cfg::helpers::load_levels(cfg_string);
-
-		//event_chain::logger_custom::debug("event_chain::logger_custom");
-		//fsm::logger_custom::debug("fsm::logger_custom");
-		//animation::logger_custom::debug("animation::logger_custom");
-		//controller::logger_custom::debug("controller::logger_custom");
-		//scanner::logger_custom::debug("scanner::logger_custom");
 	}
-
-
-
 
 	std::string getJContainersPluginName()
 	{
@@ -231,33 +187,64 @@ namespace
 	}
 }
 
+bool load_config(const std::string& path, slavetats_ng::config::ConfigData& cfg)
+{
+	const std::filesystem::path config_path{ path };
+	std::error_code             fs_error;
+
+	if (!std::filesystem::exists(config_path, fs_error)) {
+		if (fs_error) {
+			logger::error("Failed to check config file {}: {}", path, fs_error.message());
+			return false;
+		}
+
+		// cfg enthält hier die Standardwerte aus ConfigData.
+		if (!config_path.parent_path().empty()) {
+			std::filesystem::create_directories(config_path.parent_path(), fs_error);
+			if (fs_error) {
+				logger::error("Failed to create config directory for {}: {}", path, fs_error.message());
+				return true;  // Standardwerte trotzdem verwenden
+			}
+		}
+
+		std::string         buffer;
+		constexpr glz::opts write_options{
+			.prettify = true
+		};
+
+		if (auto ec = glz::write_file_json<write_options>(cfg, path, buffer); ec) {
+			logger::error("Failed to write default config {}: {}", path, glz::format_error(ec, buffer));
+		} else {
+			logger::info("Created default config: {}", path);
+		}
+
+		return true;
+	}
+
+	std::string         buffer;
+	constexpr glz::opts read_options{
+		.comments = true,
+		.error_on_unknown_keys = false
+	};
+
+	if (auto ec = glz::read_file_json<read_options>(cfg, path, buffer); ec) {
+		logger::error("Failed to parse {}: {}", path, glz::format_error(ec, buffer));
+		return false;
+	}
+
+	return true;
+}
+
+
 extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, SKSE::InitInfo{ .logRotate = 2 });
 
-	CSimpleIniA ini;
-	SI_Error rc = ini.LoadFile(slavetats_ng::config_file);
-	logger::info("Load {}, result = {}", slavetats_ng::config_file, rc);
-	auto config = &slavetats_ng::config::Config::get_instance();
-	logger::info("default blank_texture_name = {}", config->blank_texture_name);
-	spdlog::level::level_enum level = spdlog::level::info;
-	if (rc == SI_OK) {
-		InitializeLoggers(&ini);
-		config->skee_dll_name = ini.GetValue("Config", "skeeDllName", config->skee_dll_name.c_str());
-		config->blank_texture_name = ini.GetValue("Config", "blankTextureName", config->blank_texture_name.c_str());
-		ModReset = ini.GetLongValue("Config", "modReset", 0);
-		logger::info("modReset = {}", ModReset);
-		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
-		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
-		//std::string slaveTatsCompatibility = ini.GetValue("Config", "slaveTatsCompatibility", config->slavetats_compatibility ? "true" : "false");
-		//config->slavetats_compatibility = (slaveTatsCompatibility == "true" || slaveTatsCompatibility == "1");
-	}
-	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}",
-		config->skee_dll_name,
-		config->blank_texture_name,
-		config->use_vmhook
-		//config->slavetats_compatibility
-	);
+	slavetats_ng::config::ConfigData cfg;
+	if (load_config(slavetats_ng::config_file, cfg))
+		slavetats_ng::config::Config::get_instance().data = cfg;
+	else
+		logger::error("Parsing failed, using default configuration");
 
 	InitializePapyrus();
 
