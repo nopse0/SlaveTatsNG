@@ -55,6 +55,8 @@ namespace slavetats_ng
 		class variant : public slavetats_ng::skee_ns::IOverrideInterface::SetVariant, public slavetats_ng::skee_ns::IOverrideInterface::GetVariant
 		{
 		public:
+			typedef slavetats_ng::skee_ns::IOverrideInterface::SetVariant::Type Type;
+			
 			variant() :
 				_type(Type::None) {}
 			variant(int32_t a_i) :
