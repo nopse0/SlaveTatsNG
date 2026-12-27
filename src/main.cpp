@@ -246,6 +246,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 	else
 		logger::error("Parsing failed, using default configuration");
 
+	InitializeLoggers(slavetats_ng::config::Config::get_instance().data);
 	InitializePapyrus();
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());

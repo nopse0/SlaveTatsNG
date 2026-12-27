@@ -35,6 +35,7 @@ namespace slavetats_ng
 
 	namespace vm
 	{
+		/*
 		std::uintptr_t get_script_function(
 			const RE::BSFixedString& a_script_name,
 			const RE::BSFixedString& a_function_name)
@@ -58,6 +59,64 @@ namespace slavetats_ng
 								logger::error("vm::get_script_function: {}.{} address is invalid: {:X}", a_script_name, a_function_name, rawFunctionAddress);
 								return 0;
 							}
+						}
+					}
+				}
+			}
+			logger::error("vm::get_script_function: script object {} not found", a_script_name);
+			return 0;
+		}
+		*/
+
+		namespace
+		{
+			bool is_executable_address(std::uintptr_t a_addr)
+			{
+				if (a_addr <= 0x00010000) {
+					return false;
+				}
+				MEMORY_BASIC_INFORMATION mbi{};
+				if (VirtualQuery(reinterpret_cast<LPCVOID>(a_addr), &mbi, sizeof(mbi)) == 0) {
+					return false;
+				}
+				constexpr DWORD execFlags = PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+				return (mbi.State == MEM_COMMIT) && ((mbi.Protect & execFlags) != 0);
+			}
+		}
+
+		std::uintptr_t get_script_function(
+			const RE::BSFixedString& a_script_name,
+			const RE::BSFixedString& a_function_name)
+		{
+			RE::BSTSmartPointer<RE::BSScript::ObjectTypeInfo> typeInfo;
+			auto                                              vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			if (vm && vm->GetScriptObjectType(a_script_name, typeInfo) && typeInfo) {
+				auto funcIter = typeInfo->GetGlobalFuncIter();
+				auto numFuncs = typeInfo->GetNumGlobalFuncs();
+				for (std::uint32_t i = 0; i < numFuncs; ++i, ++funcIter) {
+					auto func = funcIter->func;
+					if (func && func->GetIsNative()) {
+						if (func->GetName() == a_function_name) {
+							auto           nativeFnAddr = reinterpret_cast<std::uintptr_t>(func.get());
+							std::uintptr_t addrAt50 = *reinterpret_cast<std::uintptr_t*>(nativeFnAddr + 0x50);
+
+							// 1. Altes Layout (SKSE NativeFunctionX): Roher Funktionszeiger direkt bei +0x50
+							if (is_executable_address(addrAt50)) {
+								logger::debug("vm::get_script_function: Found {}.{} (legacy layout) at: {:X}", a_script_name, a_function_name, addrAt50);
+								return addrAt50;
+							}
+
+							// 2. Neues Layout (CommonLibSSE-NG std::function): VTable bei +0x50, Funktionszeiger bei +0x58
+							if (addrAt50 > 0x00010000) {
+								std::uintptr_t addrAt58 = *reinterpret_cast<std::uintptr_t*>(nativeFnAddr + 0x58);
+								if (is_executable_address(addrAt58)) {
+									logger::debug("vm::get_script_function: Found {}.{} (std::function layout) at: {:X}", a_script_name, a_function_name, addrAt58);
+									return addrAt58;
+								}
+							}
+
+							logger::error("vm::get_script_function: {}.{} address is invalid (0x50={:X})", a_script_name, a_function_name, addrAt50);
+							return 0;
 						}
 					}
 				}
