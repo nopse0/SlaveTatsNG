@@ -83,6 +83,14 @@ namespace
 		}
 
 		spdlog::cfg::helpers::load_levels(cfg_string);
+
+		// Flush level
+		auto flush_level = spdlog::level::from_str(cfg.logFlushLevel);
+		spdlog::flush_on(flush_level);
+
+		logger::info("Log level of global logger: '{}', flush level of all loggers: '{}'",
+			spdlog::level::to_string_view(spdlog::default_logger()->level()),
+			spdlog::level::to_string_view(spdlog::default_logger()->flush_level()));
 	}
 
 	std::string getJContainersPluginName()

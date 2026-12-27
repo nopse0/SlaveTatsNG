@@ -7,6 +7,7 @@ namespace slavetats_ng
 		struct ConfigData
 		{
 			std::string logLevel = "info";
+			std::string logFlushLevel = "info";
 			std::string logPatternFormat = "[%T.%f] [%=5t] [%n] [%L] [%s:%#] %v";
 			std::map<std::string, std::string> logLevels;
 			std::string skeeDllName = "skee64.dll";
