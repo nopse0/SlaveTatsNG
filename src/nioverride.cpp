@@ -21,26 +21,26 @@ namespace slavetats_ng
 			using apply_node_overrides_t = void (*)(void*, RE::Actor* a_ref);
 			apply_node_overrides_t apply_node_overrides = nullptr;
 
-			using add_node_override_float_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist);
+			using add_node_override_float_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist);
 			add_node_override_float_t add_node_override_float = nullptr;
-			using add_node_override_int_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, int32_t a_value, bool a_persist);
+			using add_node_override_int_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, int32_t a_value, bool a_persist);
 			add_node_override_int_t add_node_override_int = nullptr;
-			using add_node_override_string_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, const char* a_value, bool a_persist);
+			using add_node_override_string_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, RE::BSFixedString a_value, bool a_persist);
 			add_node_override_string_t add_node_override_string = nullptr;
 
-			using get_node_override_float_t = float (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index);
+			using get_node_override_float_t = float (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
 			get_node_override_float_t get_node_override_float = nullptr;
-			using get_node_override_int_t = int32_t (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index);
+			using get_node_override_int_t = int32_t (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
 			get_node_override_int_t get_node_override_int = nullptr;
-			using get_node_override_string_t = RE::BSFixedString (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index);
+			using get_node_override_string_t = RE::BSFixedString (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
 			get_node_override_string_t get_node_override_string = nullptr;
 
-			using has_node_override_t = bool (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index);
+			using has_node_override_t = bool (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
 			has_node_override_t has_node_override = nullptr;
 			using has_overlays_t = bool (*)(void*, RE::TESObjectREFR* a_ref);
 			has_overlays_t has_overlays = nullptr;
 
-			using remove_node_override_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index);
+			using remove_node_override_t = void (*)(void*, RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
 			remove_node_override_t remove_node_override = nullptr;
 			using remove_overlays_t = void (*)(void*, RE::TESObjectREFR* a_ref);
 			remove_overlays_t remove_overlays = nullptr;
@@ -113,33 +113,33 @@ namespace slavetats_ng
 			detail::apply_node_overrides(nullptr, a_actor);
 		}
 
-		void AddNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist)
+		void AddNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist)
 		{
 			detail::add_node_override_float(nullptr, a_ref, a_female, a_node, a_key, a_index, a_value, a_persist);
 		}
-		void AddNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist)
+		void AddNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, int32_t a_value, bool a_persist)
 		{
 			detail::add_node_override_int(nullptr, a_ref, a_female, a_node, a_key, a_index, a_value, a_persist);
 		}
-		void AddNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index, const char* a_value, bool a_persist)
+		void AddNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, RE::BSFixedString a_value, bool a_persist)
 		{
 			detail::add_node_override_string(nullptr, a_ref, a_female, a_node, a_key, a_index, a_value, a_persist);
 		}
 
-		float GetNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index)
+		float GetNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index)
 		{
 			return detail::get_node_override_float(nullptr, a_ref, a_female, a_node, a_key, a_index);
 		}
-		int32_t GetNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index)
+		int32_t GetNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index)
 		{
 			return detail::get_node_override_int(nullptr, a_ref, a_female, a_node, a_key, a_index);
 		}
-		RE::BSFixedString GetNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index)
+		RE::BSFixedString GetNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index)
 		{
 			return detail::get_node_override_string(nullptr, a_ref, a_female, a_node, a_key, a_index);
 		}
 
-		bool HasNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index)
+		bool HasNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index)
 		{
 			return detail::has_node_override(nullptr, a_ref, a_female, a_node, a_key, a_index);
 		}
@@ -148,7 +148,7 @@ namespace slavetats_ng
 			return detail::has_overlays(nullptr, a_ref);
 		}
 
-		void RemoveNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, const char* a_node, int32_t a_key, int32_t a_index)
+		void RemoveNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index)
 		{
 			detail::remove_node_override(nullptr, a_ref, a_female, a_node, a_key, a_index);
 		}
