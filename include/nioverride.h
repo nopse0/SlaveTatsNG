@@ -183,41 +183,6 @@ namespace slavetats_ng
 
 	}
 
-
-
-#if 0
-	// Functions retrieved from Papyrus bindings
-	namespace nioverride
-	{
-		namespace detail
-		{
-			void init();
-		}
-
-
-		int32_t GetNumBodyOverlays();
-		int32_t GetNumFaceOverlays();
-		int32_t GetNumHandOverlays();
-		int32_t GetNumFeetOverlays();
-
-		void AddOverlays(RE::TESObjectREFR* a_ref);
-		void ApplyNodeOverrides(RE::Actor* a_actor);
-
-		void AddNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, float a_value, bool a_persist);
-		void AddNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, int32_t a_value, bool a_persist);
-		void AddNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index, RE::BSFixedString a_value, bool a_persist);
-
-		float GetNodeOverrideFloat(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
-		int32_t GetNodeOverrideInt(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
-		RE::BSFixedString GetNodeOverrideString(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
-
-		bool HasNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
-		bool HasOverlays(RE::TESObjectREFR* a_ref);
-		
-		void RemoveNodeOverride(RE::TESObjectREFR* a_ref, bool a_female, RE::BSFixedString a_node, int32_t a_key, int32_t a_index);
-		void RemoveOverlays(RE::TESObjectREFR* a_ref);
-	}
-
 	// Modern c++ interface of RaceMenu
 	namespace skee
 	{
@@ -299,5 +264,4 @@ namespace slavetats_ng
 
 	}
 
-#endif
 }
