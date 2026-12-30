@@ -18,35 +18,26 @@ namespace slavetats_ng
 						return false;
 
 					auto* dosHeader = reinterpret_cast<PIMAGE_DOS_HEADER>(hMod);
-					if (dosHeader->e_magic != IMAGE_DOS_SIGNATURE)
-						return false;
-
 					auto* ntHeaders = reinterpret_cast<PIMAGE_NT_HEADERS>(
 						reinterpret_cast<uint8_t*>(hMod) + dosHeader->e_lfanew);
-					if (ntHeaders->Signature != IMAGE_NT_SIGNATURE)
-						return false;
 
-					const auto& importDir = ntHeaders->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-					if (importDir.VirtualAddress == 0 || importDir.Size == 0) {
-						return true;  // Keine Imports -> CommonLibSSE
-					}
+					auto*                      section = IMAGE_FIRST_SECTION(ntHeaders);
+					constexpr std::string_view needle = "versionlib-";
 
-					auto* importDesc = reinterpret_cast<PIMAGE_IMPORT_DESCRIPTOR>(
-						reinterpret_cast<uint8_t*>(hMod) + importDir.VirtualAddress);
+					for (WORD i = 0; i < ntHeaders->FileHeader.NumberOfSections; ++i, ++section) {
+						if (std::strncmp(reinterpret_cast<const char*>(section->Name), ".rdata", 6) == 0) {
+							const char* start = reinterpret_cast<const char*>(hMod) + section->VirtualAddress;
+							const char* end = start + section->Misc.VirtualSize;
 
-					for (; importDesc->Name != 0; ++importDesc) {
-						const char* dllName = reinterpret_cast<const char*>(
-							reinterpret_cast<uint8_t*>(hMod) + importDesc->Name);
-
-						// Alte SKSE-Builds linken zwingend gegen skse64_*.dll oder sksevr_*.dll
-						if (_strnicmp(dllName, "skse64_", 7) == 0 ||
-							_strnicmp(dllName, "sksevr_", 7) == 0) {
-							return false;  // Legacy SKSE ABI (const char*)
+							auto it = std::search(start, end, needle.begin(), needle.end());
+							if (it != end) {
+								logger::info("CommonLibSSE-NG (RaceMenu 0.5.0+) detected !!!");
+								return true;  // CommonLibSSE-NG (RaceMenu 0.5.0+)
+							}
 						}
 					}
-
-					// CommonLibSSE-NG linkt niemals gegen skse64_*.dll oder sksevr_*.dll
-					return true;  // CommonLibSSE ABI (RE::BSFixedString)
+					logger::info("Legacy SKSE64 / SKSEVR (RaceMenu 0.4.x) detected !!!");
+					return false;  // Legacy SKSE64 / SKSEVR (RaceMenu 0.4.x)
 				}();
 				return cachedResult;
 			}
