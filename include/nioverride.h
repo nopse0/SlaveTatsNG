@@ -8,36 +8,7 @@ namespace slavetats_ng
 	{
 		namespace detail
 		{
-			inline bool IsRaceMenu05OrNewer()
-			{
-				static const bool cachedResult = []() {
-					HMODULE hMod = GetModuleHandleA("skee64.dll");
-					if (!hMod)
-						return false;
-
-					char path[MAX_PATH];
-					GetModuleFileNameA(hMod, path, MAX_PATH);
-
-					DWORD handle = 0;
-					DWORD size = GetFileVersionInfoSizeA(path, &handle);
-					if (size == 0)
-						return false;
-
-					std::vector<uint8_t> data(size);
-					if (!GetFileVersionInfoA(path, handle, size, data.data()))
-						return false;
-
-					VS_FIXEDFILEINFO* fileInfo = nullptr;
-					UINT              len = 0;
-					if (VerQueryValueA(data.data(), "\\", reinterpret_cast<LPVOID*>(&fileInfo), &len)) {
-						uint16_t major = HIWORD(fileInfo->dwFileVersionMS);
-						uint16_t minor = LOWORD(fileInfo->dwFileVersionMS);
-						return (major > 0) || (major == 0 && minor >= 5);
-					}
-					return false;
-				}();
-				return cachedResult;
-			}
+			bool IsRaceMenu05OrNewer();
 
 			// Hilfsstruktur zur automatischen Typ-Umwandlung für die alte SKSE-ABI
 			template <typename T>

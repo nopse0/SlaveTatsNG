@@ -7,6 +7,50 @@ namespace slavetats_ng
 	{
 		namespace detail
 		{
+			bool IsRaceMenu05OrNewer()
+			{
+				static const bool cachedResult = []() {
+					HMODULE hMod = GetModuleHandleA("skee64.dll");
+					if (!hMod) {
+						hMod = GetModuleHandleA("skeevr.dll");
+					}
+					if (!hMod)
+						return false;
+
+					auto* dosHeader = reinterpret_cast<PIMAGE_DOS_HEADER>(hMod);
+					if (dosHeader->e_magic != IMAGE_DOS_SIGNATURE)
+						return false;
+
+					auto* ntHeaders = reinterpret_cast<PIMAGE_NT_HEADERS>(
+						reinterpret_cast<uint8_t*>(hMod) + dosHeader->e_lfanew);
+					if (ntHeaders->Signature != IMAGE_NT_SIGNATURE)
+						return false;
+
+					const auto& importDir = ntHeaders->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+					if (importDir.VirtualAddress == 0 || importDir.Size == 0) {
+						return true;  // Keine Imports -> CommonLibSSE
+					}
+
+					auto* importDesc = reinterpret_cast<PIMAGE_IMPORT_DESCRIPTOR>(
+						reinterpret_cast<uint8_t*>(hMod) + importDir.VirtualAddress);
+
+					for (; importDesc->Name != 0; ++importDesc) {
+						const char* dllName = reinterpret_cast<const char*>(
+							reinterpret_cast<uint8_t*>(hMod) + importDesc->Name);
+
+						// Alte SKSE-Builds linken zwingend gegen skse64_*.dll oder sksevr_*.dll
+						if (_strnicmp(dllName, "skse64_", 7) == 0 ||
+							_strnicmp(dllName, "sksevr_", 7) == 0) {
+							return false;  // Legacy SKSE ABI (const char*)
+						}
+					}
+
+					// CommonLibSSE-NG linkt niemals gegen skse64_*.dll oder sksevr_*.dll
+					return true;  // CommonLibSSE ABI (RE::BSFixedString)
+				}();
+				return cachedResult;
+			}
+
 			void init()
 			{
 				get_num_body_overlays.address = (void*)slavetats_ng::vm::get_script_function("NiOverride", "GetNumBodyOverlays");
